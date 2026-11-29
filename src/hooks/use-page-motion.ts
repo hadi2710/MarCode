@@ -13,7 +13,7 @@ const HEADER_OFFSET = -90
  * - smooth in-page "#hash" links (and "/#hash" links from other routes)
  * - one entrance for all content: blocks fade in and rise once as they reach the viewport,
  *   items arriving together enter in a short stagger; nothing visible on load is ever hidden
- * - "Follow one enquiry": a signal runs through five stations (pinned on desktop)
+ * - "Follow one enquiry": a live chat, CRM card and calendar play out with the scroll (pinned)
  * - the channel strip slides sideways with the scroll
  * With prefers-reduced-motion, none of the GSAP motion runs.
  */

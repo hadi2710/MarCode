@@ -5,7 +5,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-/** "Follow one enquiry": the stations a lead passes through, left to right. */
+/** "Follow one enquiry": the steps a lead passes through, in order. */
 export const FLOW_STATIONS: Array<{ icon: LucideIcon; title: string; meta: string }> = [
   { icon: MessageSquareText, title: 'Enquiry arrives', meta: '11:42 pm, website chat' },
   { icon: Zap, title: 'AI replies', meta: '4 seconds, from approved answers' },

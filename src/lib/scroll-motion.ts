@@ -81,7 +81,7 @@ function setupScrollMotion() {
   })
   const restore = () => pending.forEach((el) => { el.style.removeProperty('opacity'); el.style.removeProperty('translate') })
 
-  // 2. Follow one enquiry: the signal runs through the stations
+  // 2. Follow one enquiry: the chat, CRM and calendar play out with the scroll
   setupFlow(mm)
 
   // 3. Channel strip slides sideways while it crosses the viewport
@@ -96,33 +96,101 @@ function setupScrollMotion() {
   return restore
 }
 
-/** "Follow one enquiry": fill the rail with the scroll and light each station as the signal reaches it. */
+/**
+ * "Follow one enquiry": one scrubbed timeline plays the whole story (10 units, 2 per step).
+ * The markup is the finished state; every tween here rewinds it, so scrolling back up
+ * plays it in reverse and nothing is hidden when motion is off.
+ * The step list follows the timeline's own (smoothed) progress, so it never runs ahead of the scene.
+ */
 function setupFlow(mm: gsap.MatchMedia) {
   const section = document.querySelector<HTMLElement>('.flow')
-  if (!section) return
-  const fill = section.querySelector<HTMLElement>('.flow-fill')
-  const stations = gsap.utils.toArray<HTMLElement>('.flow .station')
-  if (!fill || !stations.length) return
-  const light = (p: number) => {
-    stations.forEach((st, i) => st.classList.toggle('on', p >= (i / (stations.length - 1)) * 0.96 - 0.001 && p > 0.01))
+  if (!section?.querySelector('.flow-scene')) return
+  const $ = (sel: string) => section.querySelector<HTMLElement>(sel)!
+  const $$ = (sel: string) => gsap.utils.toArray<HTMLElement>(sel, section)
+  const steps = $$('.fstep')
+  const [m1, typing, m2, m3, m4, m5] = $$('.fs-row')
+  const [skTeam, skStart, skOwner] = $$('.fs-skel')
+  const [vTeam, vStart, vOwner] = $$('.fs-val')
+  const header = document.querySelector('header')
+
+  const setSteps = (p: number) => {
+    const x = p * steps.length
+    const cur = Math.min(steps.length - 1, Math.floor(x))
+    steps.forEach((st, i) => {
+      st.style.setProperty('--sp', gsap.utils.clamp(0, 1, x - i).toFixed(4))
+      st.classList.toggle('cur', i === cur)
+      st.classList.toggle('done', i < cur)
+    })
   }
+  const resetSteps = () => steps.forEach((st) => {
+    st.style.removeProperty('--sp')
+    st.classList.add('cur')
+    st.classList.remove('done')
+  })
 
   mm.add({ wide: '(min-width: 1024px)', narrow: '(max-width: 1023px)' }, (ctx) => {
+    const wide = !!ctx.conditions?.wide
     section.classList.add('flow-live')
-    light(0)
-    if (ctx.conditions?.wide) {
-      // pinned: the scroll drives the signal left to right
-      gsap.fromTo(fill, { scaleX: 0, scaleY: 1 }, {
-        scaleX: 1, ease: 'none',
-        scrollTrigger: { trigger: '.flow-pin', start: 'top top', end: '+=140%', pin: true, scrub: 0.6, onUpdate: (st) => light(st.progress) },
-      })
-    } else {
-      // phones: the rail fills top to bottom as the list scrolls past
-      gsap.fromTo(fill, { scaleY: 0, scaleX: 1 }, {
-        scaleY: 1, ease: 'none',
-        scrollTrigger: { trigger: '.flow-track', start: 'top 70%', end: 'bottom 55%', scrub: 0.6, onUpdate: (st) => light(st.progress) },
-      })
+    setSteps(0)
+
+    const tl = gsap.timeline({
+      defaults: { duration: 0.5, ease: 'power2.out' },
+      onUpdate: () => setSteps(tl.progress()),
+      scrollTrigger: wide
+        ? { trigger: '.flow-pin', start: 'top top', end: '+=260%', pin: true, anticipatePin: 1, scrub: 0.5, invalidateOnRefresh: true }
+        : {
+            trigger: '.flow-stage',
+            start: () => `top ${Math.round((header?.getBoundingClientRect().bottom ?? 72) + 12)}px`,
+            end: '+=220%', pin: true, anticipatePin: 1, scrub: 0.5, invalidateOnRefresh: true,
+          },
+    })
+
+    // a chat row opens (pushing older messages up) and its bubble pops in
+    const say = (row: HTMLElement, at: number) => {
+      tl.fromTo(row, { height: 0, marginTop: 0 }, { height: 'auto', marginTop: 8, duration: 0.45, ease: 'power2.inOut' }, at)
+        .fromTo(row.querySelector('.fs-msg'), { autoAlpha: 0, y: 14, scale: 0.9 }, { autoAlpha: 1, y: 0, scale: 1, ease: 'back.out(1.6)' }, at + 0.12)
     }
-    return () => { section.classList.remove('flow-live'); light(1) }
+    const swap = (from: HTMLElement | null, to: HTMLElement, at: number) => {
+      if (from) tl.to(from, { autoAlpha: 0, y: -6, duration: 0.3 }, at)
+      tl.fromTo(to, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.35 }, at + 0.1)
+    }
+    const fill = (skel: HTMLElement, val: HTMLElement, at: number) => {
+      tl.fromTo(skel, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.25 }, at)
+        .fromTo(val, { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: 0.4 }, at + 0.1)
+    }
+
+    // 1. Enquiry arrives (0-2)
+    say(m1, 0.4)
+    swap(null, $('.st1'), 0.9)
+    // 2. AI replies (2-4): typing, then the answer replaces it
+    tl.fromTo(typing, { height: 0, marginTop: 0 }, { height: 'auto', marginTop: 8, duration: 0.4, ease: 'power2.inOut' }, 2.2)
+      .fromTo(typing.querySelector('.fs-msg'), { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.3 }, 2.3)
+      .to(typing, { height: 0, marginTop: 0, autoAlpha: 0, duration: 0.35, ease: 'power2.inOut' }, 3.0)
+    say(m2, 3.05)
+    tl.fromTo(m2.querySelector('.fs-meta'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 3.5)
+    // 3. Lead qualified (4-6): the answer lands in the CRM
+    say(m3, 4.3)
+    fill(skTeam, vTeam, 4.9)
+    fill(skStart, vStart, 5.1)
+    tl.fromTo($('.fs-meter > span'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'power2.inOut' }, 5.0)
+    swap($('.st1'), $('.st2'), 5.6)
+    // 4. Call booked (6-8): a slot is picked and drops into the calendar
+    say(m4, 6.2)
+    tl.fromTo($('.fs-slot.pick'),
+      { backgroundColor: 'rgba(255,255,255,0.14)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.4)', scale: 1 },
+      { backgroundColor: '#ffffff', color: '#1574d4', borderColor: '#ffffff', scale: 1.06, duration: 0.3 }, 6.85)
+      .to($('.fs-slot.pick'), { scale: 1, duration: 0.3 }, 7.15)
+      .fromTo($('.fs-event'),
+        { clipPath: 'inset(0% 100% 0% 0% round 8px)' },
+        { clipPath: 'inset(0% 0% 0% 0% round 8px)', duration: 0.6, ease: 'power3.inOut' }, 7.0)
+      .fromTo($('.fs-ring'), { autoAlpha: 0.8, scale: 0.97 }, { autoAlpha: 0, scale: 1.1, duration: 0.6, immediateRender: false }, 7.55)
+    say(m5, 7.4)
+    swap($('.st2'), $('.st3'), 7.7)
+    // 5. CRM updated (8-10): owner assigned, team notified
+    fill(skOwner, vOwner, 8.3)
+    tl.fromTo($('.fs-toast'), { autoAlpha: 0, y: -14, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, ease: 'back.out(1.7)' }, 8.7)
+      .to({}, { duration: 0.8 }, 9.2) // hold the finished scene for a moment before the pin releases
+
+    return () => { section.classList.remove('flow-live'); resetSteps() }
   })
 }
