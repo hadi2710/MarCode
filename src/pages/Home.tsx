@@ -133,7 +133,17 @@ export default function Home() {
               <article className="founder" key={f.name} data-anim="up">
                 <div className="photo">
                   {f.photo
-                    ? <img src={f.photo} style={f.photoFocus ? { objectPosition: f.photoFocus } : undefined} alt={`${f.name}, ${f.role} of MarCode Growth`} width={880} height={1100} loading="lazy" />
+                    ? <img
+                        src={f.photo}
+                        srcSet={`${f.photo.replace(/\.webp$/, '-440.webp')} 440w, ${f.photo} 880w`}
+                        sizes="(min-width: 700px) 27rem, 92vw"
+                        style={f.photoFocus ? { objectPosition: f.photoFocus } : undefined}
+                        alt={`${f.name}, ${f.role} of MarCode Growth`}
+                        width={880}
+                        height={1100}
+                        decoding="async"
+                        fetchPriority="low"
+                      />
                     : <span className="initials" aria-hidden="true">{f.initials}</span>}
                 </div>
                 <div className="body">
