@@ -6,7 +6,7 @@ import { FlowSection, HeroChips, ProcessSection, ServiceCard, Ticker } from '../
 import { HOME_CHIPS } from '../data/visuals'
 import { ContactSection, FaqSection } from '../components/Sections'
 import { CheckIcon, LinkedInIcon, VerifiedIcon, XIcon } from '../components/icons'
-import { Btn, Label, SplitText } from '../components/ui'
+import { Brand, Btn, Label, SplitText } from '../components/ui'
 import { faqs, founders, gains, homeFaqIds, painPoints, services } from '../data/site'
 import { useDocumentTitle } from '../hooks/use-document-title'
 
@@ -26,12 +26,11 @@ export default function Home() {
       <section className="hero hero-home" aria-labelledby="hero-title">
         <HeroChips chips={HOME_CHIPS} />
         <div className="container hero-inner">
+          <Brand className="hero-brand" />
           <Label>AI chatbots, AI agents and automation</Label>
-          <h1 id="hero-title" aria-label="Your next hire isn’t a person.">
-            <span aria-hidden="true">
-              <span className="line1">Your next hire</span>
-              <span className="line2 acc">isn’t a person.</span>
-            </span>
+          <h1 id="hero-title">
+            <span className="line1"><span>Your next hire</span></span>{' '}
+            <span className="line2 acc"><span>isn’t a person.</span></span>
           </h1>
           <p className="lead">
             We build AI agents that reply to every enquiry in seconds, qualify the lead and book the meeting, day or night, so your team only talks to people ready to buy.
@@ -125,7 +124,7 @@ export default function Home() {
 
       <section className="block" id="team" aria-labelledby="team-title">
         <div className="container">
-          <div className="section-head">
+          <div className="section-head center">
             <Label>Meet the founders</Label>
             <SplitText id="team-title" text="The people *behind your agents.*" />
           </div>

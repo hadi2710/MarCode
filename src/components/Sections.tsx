@@ -55,7 +55,7 @@ export function ContactSection({ title = 'Let’s put AI *to work for you.*' }: 
             <Btn variant="primary" href={CALENDLY_URL} target="_blank" rel="noopener">Choose a time</Btn>
             <p className="fine">Opens Calendly in a new tab. No payment, no commitment.</p>
           </div>
-          <Mark className="cta-mark" />
+          <Mark className="cta-mark" sizes="288px" lazy />
         </div>
       </div>
     </section>

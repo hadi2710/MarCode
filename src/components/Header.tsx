@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { Brand, Btn } from './ui'
 
@@ -9,11 +9,34 @@ const NAV = [
   { href: '#faq', label: 'FAQ' },
 ]
 
-/** Floating pill header: logo, section links (desktop), one CTA, plus the scroll progress bar. */
+/** The header slides in once the panel after the hero has climbed to this fraction of the viewport height from the top. */
+const REVEAL_AT = 0.3
+
+/**
+ * Floating pill header: logo, section links (desktop), one CTA, plus the scroll progress bar.
+ * It stays out of view over the hero and slides in once the next panel has covered most of it.
+ * Keyboard users still reach it: focusing anything inside brings it in (see .pre-hero in App.css).
+ */
 export default function Header() {
-  const isHome = useLocation().pathname === '/'
+  const { pathname } = useLocation()
+  const isHome = pathname === '/'
   const headerRef = useRef<HTMLElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
+  const menuBtnRef = useRef<HTMLButtonElement>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  // starts hidden: every page opens on its hero, so the header never flashes in and out on load
+  const [overHero, setOverHero] = useState(true)
+
+  // Mobile menu: close on Escape (focus back to the toggle) or on a click outside the header
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenuOpen(false); menuBtnRef.current?.focus() } }
+    const onDown = (e: PointerEvent) => { if (!headerRef.current?.contains(e.target as Node)) setMenuOpen(false) }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown) }
+  }, [menuOpen])
 
   useEffect(() => {
     let ticking = false
@@ -22,18 +45,30 @@ export default function Header() {
       const y = window.scrollY
       const h = document.documentElement.scrollHeight - window.innerHeight
       if (barRef.current) barRef.current.style.transform = `scaleX(${h > 0 ? y / h : 0})`
-      headerRef.current?.classList.toggle('scrolled', y > 10)
+      setScrolled(y > 10)
+      // Measure the panel that slides up over the hero, not the hero itself: the hero is sticky on
+      // desktop, so its own position moves with the scroll and never "ends".
+      const hero = document.querySelector<HTMLElement>('.hero')
+      const next = (hero?.nextElementSibling ?? hero) as HTMLElement | null
+      const edge = next ? (next === hero ? next.getBoundingClientRect().bottom : next.getBoundingClientRect().top) : 0
+      setOverHero(!!hero && edge > window.innerHeight * REVEAL_AT)
     }
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update) } }
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [pathname])
+
+  const headerClass = [scrolled && 'scrolled', overHero && !menuOpen && 'pre-hero', menuOpen && 'menu-open'].filter(Boolean).join(' ')
 
   return (
     <>
-      <div className="progress" ref={barRef} aria-hidden="true" />
-      <header id="top" ref={headerRef}>
+      <div className={`progress${overHero ? ' pre-hero' : ''}`} ref={barRef} aria-hidden="true" />
+      <header id="top" ref={headerRef} className={headerClass || undefined}>
         <div className="container">
           <div className="header-inner">
             <Brand href={isHome ? '#top' : '/'} />
@@ -44,8 +79,26 @@ export default function Header() {
                 </a>
               ))}
             </nav>
-            <Btn variant="accent" small href="#contact">Book a call</Btn>
+            <div className="header-end">
+              <button
+                ref={menuBtnRef}
+                type="button"
+                className="menu-btn"
+                aria-expanded={menuOpen}
+                aria-controls="mobile-menu"
+                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                onClick={() => setMenuOpen((o) => !o)}
+              >
+                <span className="menu-lines" aria-hidden="true"><span /><span /></span>
+              </button>
+              <Btn variant="accent" small href="#contact">Book a call</Btn>
+            </div>
           </div>
+          <nav id="mobile-menu" className="mobile-menu" aria-label="Main" hidden={!menuOpen}>
+            {NAV.map((n) => (
+              <a key={n.href} href={isHome ? n.href : `/${n.href}`} onClick={() => setMenuOpen(false)}>{n.label}</a>
+            ))}
+          </nav>
         </div>
       </header>
     </>

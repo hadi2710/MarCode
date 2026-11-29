@@ -5,7 +5,7 @@ import { SERVICE_EXTRAS, SERVICE_ICONS } from '../data/visuals'
 import { ServiceMock } from '../components/mocks'
 import { ContactSection, FaqSection } from '../components/Sections'
 import { ArrowLeftIcon, CheckIcon } from '../components/icons'
-import { Btn, Label, SplitText } from '../components/ui'
+import { Brand, Btn, Label, SplitText } from '../components/ui'
 import { faqs, services, type Service } from '../data/site'
 import { useDocumentTitle } from '../hooks/use-document-title'
 
@@ -50,13 +50,12 @@ function ServicePageContent({ service, index }: { service: Service; index: numbe
         <section className="hero hero-home hero-svc" aria-labelledby="service-title">
           {extras && <HeroChips chips={extras.chips} />}
           <div className="container hero-inner">
+            <Brand href="/" className="hero-brand" />
             <Link className="back-link" to="/#solutions"><ArrowLeftIcon /> All services</Link>
             <span className="svc-badge"><span className="svc-badge-ic" aria-hidden="true"><Icon strokeWidth={1.75} /></span>{service.title}</span>
-            <h1 id="service-title" aria-label={service.summary}>
-              <span aria-hidden="true">
-                <span className="line1">{line1}</span>
-                {line2 && <span className="line2 acc">{line2}</span>}
-              </span>
+            <h1 id="service-title">
+              <span className="line1"><span>{line1}</span></span>
+              {line2 && <>{' '}<span className="line2 acc"><span>{line2}</span></span></>}
             </h1>
             <p className="lead">{service.description}</p>
             <div className="hero-actions">
