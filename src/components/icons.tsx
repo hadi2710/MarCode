@@ -46,6 +46,13 @@ export const VerifiedIcon = (p: P) => (
 )
 
 /** MG cube mark from public/assets/logo (trimmed, 460x512). Decorative: the brand name is always next to it or in an aria-label. */
-export const Mark = ({ className }: { className?: string }) => (
-  <img src="/assets/mark.png" alt="" width={460} height={512} className={className} decoding="async" draggable={false} />
+/** Logo cube. Small uses get the 120px file; pass `sizes` for big ones (e.g. the contact panel watermark). */
+export const Mark = ({ className, sizes = '48px', lazy }: { className?: string; sizes?: string; lazy?: boolean }) => (
+  <img
+    src="/assets/mark-sm.webp"
+    srcSet="/assets/mark-sm.webp 120w, /assets/mark.webp 460w"
+    sizes={sizes}
+    alt="" width={460} height={512} className={className}
+    decoding="async" loading={lazy ? 'lazy' : undefined} draggable={false}
+  />
 )

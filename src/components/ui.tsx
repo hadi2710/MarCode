@@ -56,30 +56,28 @@ export function Btn({ children, variant = 'primary', small, block, to, className
 }
 
 /**
- * Heading split into words so the scroll motion can fill them in one by one.
- * Wrap words in *asterisks* to set them in the italic serif accent, e.g. "Let’s put AI *to work for you.*"
+ * Section heading. Wrap words in *asterisks* to set them in the italic serif accent,
+ * e.g. "Let’s put AI *to work for you.*" The text stays real text (no aria-label override).
  */
 export function SplitText({ as: Tag = 'h2', text, id, className = '' }: { as?: ElementType; text: string; id?: string; className?: string }) {
-  const words: Array<{ w: string; acc: boolean }> = []
-  // split on ordinary spaces only (not \s), so a non-breaking space keeps two words together
-  text.trim().split(/(\*[^*]+\*)/).filter(Boolean).forEach((part) => {
-    const acc = part.startsWith('*') && part.endsWith('*')
-    part.replace(/\*/g, '').trim().split(/[ \t\n]+/).filter(Boolean).forEach((w) => words.push({ w, acc }))
-  })
+  const parts = text.trim().split(/(\*[^*]+\*)/).filter(Boolean)
   return (
-    <Tag id={id} className={`split ${className}`.trim()} data-anim="split" aria-label={text.replace(/\*/g, '')}>
-      {words.map(({ w, acc }, i) => (
-        <Fragment key={i}>
-          <span className={acc ? 'w acc' : 'w'} aria-hidden="true"><span>{w}</span></span>
-          {i < words.length - 1 ? ' ' : ''}
-        </Fragment>
-      ))}
+    <Tag id={id} className={`split ${className}`.trim()} data-anim="split">
+      {parts.map((part, i) =>
+        part.startsWith('*') && part.endsWith('*')
+          ? <span key={i} className="acc">{part.slice(1, -1)}</span>
+          : <Fragment key={i}>{part}</Fragment>,
+      )}
     </Tag>
   )
 }
 
-/** Logo + wordmark. `href` starting with "#" scrolls on the current page; anything else is a route. */
-export function Brand({ href }: { href: string }) {
+/**
+ * Logo + wordmark. `href` starting with "#" scrolls on the current page; anything else is a route.
+ * Without `href` it is a plain (non-link) lockup that reads as "MarCode Growth".
+ */
+export function Brand({ href, className = '' }: { href?: string; className?: string }) {
+  const cls = `brand ${className}`.trim()
   const inner = (
     <>
       <span className="mark"><Mark /></span>
@@ -89,9 +87,10 @@ export function Brand({ href }: { href: string }) {
       </span>
     </>
   )
+  if (!href) return <p className={cls}>{inner}<span className="sr-only">MarCode Growth</span></p>
   return href.startsWith('#')
-    ? <a href={href} className="brand" aria-label="MarCode Growth home">{inner}</a>
-    : <Link to={href} className="brand" aria-label="MarCode Growth home">{inner}</Link>
+    ? <a href={href} className={cls} aria-label="MarCode Growth home">{inner}</a>
+    : <Link to={href} className={cls} aria-label="MarCode Growth home">{inner}</Link>
 }
 
 export function Label({ children }: { children: string }) {

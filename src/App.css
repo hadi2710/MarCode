@@ -21,6 +21,14 @@ header .container { max-width: 1180px; padding: 0; }
   background: rgba(255,255,255,.78); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
   border: 1px solid rgba(11,18,32,.07); border-radius: 999px; box-shadow: 0 10px 30px -20px rgba(11,18,32,.3); transition: background .3s, box-shadow .3s; }
 header.scrolled .header-inner { background: rgba(255,255,255,.9); box-shadow: 0 18px 40px -22px rgba(11,18,32,.4); }
+/* Over the hero the header waits above the screen, then glides down once the hero is mostly covered.
+   Leaving goes a little faster than arriving. Focus inside (keyboard users) always brings it in. */
+.header-inner { transition: background .3s, box-shadow .3s, transform .7s cubic-bezier(.16,1,.3,1), opacity .5s ease; }
+header.pre-hero .header-inner { transform: translateY(calc(-100% - 1.5rem - env(safe-area-inset-top, 0px))); opacity: 0; pointer-events: none;
+  transition: background .3s, box-shadow .3s, transform .45s cubic-bezier(.7,0,.84,0), opacity .3s ease .1s; }
+header.pre-hero:focus-within .header-inner { transform: none; opacity: 1; pointer-events: auto; }
+.progress { transition: opacity .4s ease; }
+.progress.pre-hero { opacity: 0; }
 .brand { display: inline-flex; align-items: center; gap: .55rem; flex-shrink: 0; }
 .brand .mark { display: block; }
 .brand .mark img { display: block; height: 2.5rem; width: auto; aspect-ratio: 44 / 49; }
@@ -36,6 +44,25 @@ header .brand .mark img { animation: markFloat 3.2s ease-in-out infinite; }
 .nav-link { position: relative; padding: .6rem .95rem; border-radius: 999px; font-size: .93rem; font-weight: 500; color: var(--muted-foreground); transition: color .25s, background .25s; }
 .nav-link:hover, .nav-link:focus-visible { color: var(--foreground); background: var(--surface-in); }
 header .btn { white-space: nowrap; flex-shrink: 0; }
+/* Mobile menu (below 980px, where the inline nav is hidden) */
+.header-end { display: flex; align-items: center; gap: .4rem; }
+.menu-btn { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--foreground); cursor: pointer; transition: background .25s; }
+.menu-btn:hover { background: var(--surface-in); }
+.menu-lines { position: relative; display: block; width: 1.05rem; height: .6rem; }
+.menu-lines span { position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px; background: currentColor; transition: transform .35s var(--ease), top .35s var(--ease); }
+.menu-lines span:first-child { top: 0; }
+.menu-lines span:last-child { top: calc(100% - 2px); }
+.menu-open .menu-lines span { top: calc(50% - 1px); }
+.menu-open .menu-lines span:first-child { transform: rotate(45deg); }
+.menu-open .menu-lines span:last-child { transform: rotate(-45deg); }
+.mobile-menu { pointer-events: auto; display: grid; margin-top: .5rem; padding: .5rem; border-radius: 1.5rem; background: rgba(255,255,255,.96);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(11,18,32,.07); box-shadow: 0 24px 48px -28px rgba(11,18,32,.45);
+  transform-origin: top center; animation: menuIn .32s var(--ease) both; }
+.mobile-menu[hidden] { display: none; }
+.mobile-menu a { padding: .95rem 1.1rem; border-radius: 1rem; font-size: 1.05rem; font-weight: 500; transition: background .2s, color .2s; }
+.mobile-menu a:hover, .mobile-menu a:focus-visible { background: var(--surface-in); color: var(--logo-blue); }
+@keyframes menuIn { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+@media (min-width: 980px) { .menu-btn, .mobile-menu { display: none !important; } }
 header .btn-sm { padding: .8rem 1.35rem; font-size: .92rem; }
 @media (max-width: 600px) {
   header { padding-left: .5rem; padding-right: .5rem; }
@@ -44,6 +71,7 @@ header .btn-sm { padding: .8rem 1.35rem; font-size: .92rem; }
   .brand-text .wm { font-size: 1.15rem; } .brand-text .tag { font-size: .76rem; }
   header .btn-sm { padding: .7rem 1rem; font-size: .85rem; }
   header .btn .arrow { display: none; }
+  .menu-btn { width: 2.6rem; height: 2.6rem; }
 }
 @media (max-width: 360px) {
   .brand .mark img { height: 1.9rem; } .brand-text .wm { font-size: 1rem; } .brand-text .tag { font-size: .68rem; }
@@ -86,13 +114,11 @@ header .btn-sm { padding: .8rem 1.35rem; font-size: .92rem; }
 .hero-proof li { display: flex; align-items: center; gap: .45rem; }
 .hero-proof svg { width: 1rem; height: 1rem; color: var(--logo-blue); flex-shrink: 0; }
 
-/* Headline word reveal. Side padding (cancelled by negative margins) so tight
-   letter-spacing never clips the edges of letters like "e" or "r" */
-.hero h1 .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .12em .1em; margin: 0 -.12em -.1em; }
-.hero h1 .w > span { display: inline-block; }
-.hero h1 .line2 { display: block; color: var(--logo-blue); }
-/* "isn't a person." in the MG cube's colours (M blue -> teal top edge -> G ice), split across the three words */
-.hero h1 .line2 .w > span { -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+/* Headline lines are masked so they can rise into place on load. Side/bottom padding
+   (cancelled by negative margins) keeps italics and descenders from being clipped. */
+.hero h1 .line1, .hero h1 .line2 { display: block; overflow: hidden; padding: 0 .12em .12em; margin: 0 -.12em -.12em; }
+.hero h1 .line1 > span, .hero h1 .line2 > span { display: block; }
+.hero h1 .line2 { color: var(--logo-blue); }
 
 /* ---------- Chat demo (hero) ---------- */
 @property --chat-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -169,11 +195,6 @@ section.block.tight { padding-top: 0; }
 .section-head h2 { margin-top: .9rem; font-size: clamp(2.6rem, 6vw, 5.2rem); line-height: .95; letter-spacing: -0.01em; }
 .section-head p { margin-top: 1.25rem; font-size: 1.1rem; color: var(--muted-foreground); }
 
-/* ---------- What we build: stacked service cards ----------
-   Cards start collapsed and light gray (title + number only). As each card scrolls
-   into view it expands, turns black and reveals its text and striped brand-blue
-   visual, and stays that way. The first card starts expanded. */
-
 /* ---------- Sound familiar: before/after cards ----------
    Without = light gray (like a collapsed card); With = black with the striped
    brand-blue glow (like an expanded card). */
@@ -201,7 +222,6 @@ section.block.tight { padding-top: 0; }
 .pros .ic { background: var(--logo-blue); color: #fff; }
 .pros li b { color: #fff; }
 .pros li span.t { color: #a3a3a3; }
-/* list items slide in */
 
 /* ---------- Page rhythm (white / black) ----------
    Hero, What we build, Sound familiar  -> white
@@ -234,9 +254,8 @@ section.block.tight { padding-top: 0; }
 #team .label { color: #9a9a9a; }
 #team .label::before { background: var(--logo-mid); }
 @media (max-width: 767px) { #team, .stats { margin-left: .25rem; margin-right: .25rem; } }
-.founder-grid { display: grid; gap: 1.25rem; margin-top: 3.5rem; }
-@media (min-width: 700px) { .founder-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1000px) { .founder-grid { grid-template-columns: repeat(3, 1fr); } }
+.founder-grid { display: grid; gap: 1.25rem; margin: 3.5rem auto 0; max-width: 56rem; }
+@media (min-width: 700px) { .founder-grid { grid-template-columns: repeat(2, 1fr); gap: 2rem; } }
 .founder { display: flex; flex-direction: column; }
 .founder .photo { position: relative; aspect-ratio: 4 / 5; border-radius: 1.25rem; background: #161616; display: grid; place-items: center; overflow: hidden; }
 .founder .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
@@ -268,12 +287,12 @@ section.block.tight { padding-top: 0; }
 .faq-wrap .section-head .btn { margin-top: 2rem; }
 .faq { border-top: 1px solid var(--foreground); }
 .faq details { border-bottom: 1px solid var(--border); }
-.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.4rem 0; font-family: var(--body); font-size: clamp(1.05rem, 1.6vw, 1.2rem); font-weight: 500; letter-spacing: -0.02em; transition: color .2s, padding-left .25s; }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.4rem 0; font-family: var(--body); font-size: clamp(1.05rem, 1.6vw, 1.2rem); font-weight: 500; letter-spacing: -0.02em; transition: color .2s, translate .3s var(--ease); }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: "+"; flex-shrink: 0; font-family: var(--body); font-size: 1.5rem; line-height: 1; color: var(--logo-blue); font-weight: 400; transition: transform .25s; }
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq summary:hover { color: var(--logo-blue); }
-@media (hover: hover) { .faq summary:hover { padding-left: .5rem; } }
+@media (hover: hover) { .faq summary:hover { translate: .5rem 0; } }
 .faq details p { padding: 0 0 1.5rem; max-width: 44rem; color: var(--muted-foreground); }
 .faq details[open] p { animation: faqIn .4s ease; }
 @keyframes faqIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
@@ -322,7 +341,6 @@ footer .brand-text .tag { font-size: .76rem; }
   .copyright { grid-column: 1 / -1; font-size: .76rem; padding-right: 4rem; }
 }
 
-/* ---------- Service page ---------- */
 /* ---------- Service pages (same language as the home page) ---------- */
 .back-link { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: 1.25rem; padding: .45rem .9rem; border-radius: 999px; font-size: .9rem; font-weight: 500; color: var(--muted-foreground); transition: color .2s, background .25s; }
 .back-link svg { width: 1rem; height: 1rem; }
@@ -331,9 +349,11 @@ footer .brand-text .tag { font-size: .76rem; }
 .svc-badge { display: inline-flex; align-items: center; gap: .6rem; padding: .35rem 1rem .35rem .35rem; border-radius: 999px; background: var(--paper); border: 1px solid var(--border); font-size: .95rem; font-weight: 500; }
 .svc-badge-ic { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--logo-blue); color: #fff; }
 .svc-badge-ic svg { width: 1.1rem; height: 1.1rem; }
-.hero-svc h1 { font-size: clamp(2.8rem, 6.2vw, 5.9rem); line-height: .9; }
+/* Service headlines are longer than the home one, so they get a smaller size. Service heroes also
+   carry .hero-home, whose later h1 rule used to win; .hero-home.hero-svc outranks it. */
+.hero-home.hero-svc h1 { font-size: clamp(2.8rem, 6.2vw, 5.9rem); line-height: .9; }
 .hero-svc h1 .line1, .hero-svc h1 .line2 { text-wrap: balance; }
-.hero-svc h1 .line2 { font-size: .96em; }
+.hero-home.hero-svc h1 .line2 { font-size: .96em; }
 
 .overview { padding: clamp(4.5rem, 8vw, 7.5rem) 0 clamp(4rem, 7vw, 6.5rem); }
 .overview-top { display: grid; gap: 3rem; align-items: center; }
@@ -363,6 +383,8 @@ footer .brand-text .tag { font-size: .76rem; }
   .outcome:hover .ic-badge { transform: rotate(-8deg) scale(1.08); background: var(--logo-blue); color: #fff; }
 }
 @media (min-width: 1100px) { .sv-grid.three { grid-template-columns: repeat(3, 1fr); } }
+/* 3 cards in 2 columns: the last one spans the row instead of sitting alone */
+@media (min-width: 820px) and (max-width: 1099px) { .sv-grid.three > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
 /* ---------- Scripted chat assistant ---------- */
 .bot-launch { position: fixed; right: calc(1.25rem + env(safe-area-inset-right, 0px)); bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); z-index: 70; width: 3.75rem; height: 3.75rem; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: #fff; background: var(--logo-blue); box-shadow: 0 16px 36px -12px rgba(21,116,212,.6); transition: transform .3s var(--ease), background .35s, color .35s; }
@@ -416,7 +438,8 @@ footer .brand-text .tag { font-size: .76rem; }
 
 /* ---------- Hero (home) ---------- */
 .hero-stack { position: relative; }
-.hero-home { min-height: 100svh; display: grid; place-items: center; text-align: center; padding: calc(var(--header-h) + 3rem) 0 4.5rem; }
+/* no header over the hero any more (it slides in after), so the top padding only needs breathing room */
+.hero-home { min-height: 100svh; display: grid; place-items: center; text-align: center; padding: calc(2.5rem + env(safe-area-inset-top, 0px)) 0 3rem; }
 @media (min-width: 768px) { .hero-home { position: sticky; top: 0; z-index: 0; } }
 .hero-home .hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0; will-change: transform, opacity; }
 .hero-home h1 { margin-top: 1.4rem; font-size: clamp(3.4rem, 9.4vw, 8.6rem); line-height: .86; letter-spacing: -0.012em; }
@@ -461,8 +484,6 @@ footer .brand-text .tag { font-size: .76rem; }
 .demo-visual .chat { max-width: 28rem; }
 #solutions { background: var(--background); }
 
-/* ---------- Service card icons ---------- */
-
 /* ---------- Channel strip (moves with the scroll) ---------- */
 .ticker { padding: 1.5rem 0 1rem; overflow: hidden; background: var(--background); }
 .ticker-track { list-style: none; display: flex; gap: 1rem; width: max-content; padding: 1rem 1.25rem; will-change: transform; }
@@ -501,17 +522,9 @@ footer .brand-text .tag { font-size: .76rem; }
 /* ---------- Smoother hovers ---------- */
 .founder, .col { transition: transform .55s var(--ease-out-back), border-color .35s, box-shadow .35s; }
 
-/* ---------- Scroll-linked motion ----------
-   Nothing is hidden and nothing plays on load. GSAP (use-page-motion.ts) scrubs two
-   custom properties with the scroll position: --sy (px drift) and --sr (deg tilt).
-   They drive the individual `translate`/`rotate` properties, so they never fight
-   hover effects that use `transform`. */
-.js [data-anim] { translate: calc(var(--sx, 0) * 1px) calc(var(--sy, 0) * 1px); rotate: calc(var(--sr, 0) * 1deg); }
-.split .w { display: inline-block; vertical-align: top; }
-.split .w > span { display: inline-block; }
-
-/* ---------- What we build: pinned sideways strip (desktop, added by JS) ---------- */
-
+/* ---------- Scroll reveal ----------
+   One entrance site-wide (use-page-motion.ts): fade in and rise via the `translate`
+   property, so it never fights hover effects that use `transform`. */
 /* Pause decorative animations when off-screen */
 .paused, .paused * { animation-play-state: paused !important; }
 
@@ -535,7 +548,6 @@ footer .brand-text .tag { font-size: .76rem; }
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .js .split .w > span, .js .hero h1 .w > span { transform: none !important; }
   .js [data-anim], .js .col li { opacity: 1 !important; transform: none !important; filter: none !important; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -552,7 +564,6 @@ footer .brand-text .tag { font-size: .76rem; }
 @media (min-width: 820px) {
   .sv-grid { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
 }
-.sv { will-change: transform, opacity; }
 .sv-card { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; height: 100%; padding: clamp(1.75rem, 3vw, 2.5rem);
   border-radius: 1.75rem; background: var(--paper); border: 1px solid var(--border); color: var(--foreground);
   box-shadow: 0 30px 60px -48px rgba(11,18,32,.45); transition: transform .6s var(--ease-out-back), box-shadow .5s, border-color .4s; }
@@ -645,7 +656,7 @@ footer .brand-text .tag { font-size: .76rem; }
 .m-bars .b2 { --bi: 1; } .m-bars .b3 { --bi: 2; } .m-bars .b4 { --bi: 3; } .m-bars .b5 { --bi: 4; } .m-bars .b6 { --bi: 5; }
 
 /* service cards: mock on top, then icon row */
-.sv-card .mock { margin: calc(clamp(1.75rem, 3vw, 2.5rem) * -.4) calc(clamp(1.75rem, 3vw, 2.5rem) * -.4) 1.75rem; }
+.sv-card .mock { margin: calc(clamp(1.75rem, 3vw, 2.5rem) * -.4) calc(clamp(1.75rem, 3vw, 2.5rem) * -.4) 1.75rem; min-height: 12.5rem; }
 .sv-card .sv-icon { width: 2.75rem; height: 2.75rem; border-radius: .85rem; }
 .sv-card .sv-icon svg { width: 1.3rem; height: 1.3rem; }
 .sv-card .sv-title { margin-top: 1.25rem; }
@@ -686,4 +697,45 @@ footer .brand-text .tag { font-size: .76rem; }
   .station-dot { width: 4rem; height: 4rem; }
   .station-body { max-width: 14rem; }
   .flow-live .station:not(.on) .station-body { translate: 0 10px; }
+}
+
+/* =====================================================================
+   Hero load sequence: the one orchestrated moment on each page.
+   Headline lines rise out of their masks, then the supporting copy and
+   actions settle in, then the chips pop in around them. CSS only; off
+   under reduced motion (global rule above) and without JS.
+   ===================================================================== */
+@keyframes heroLine { from { transform: translateY(105%); } }
+@keyframes heroFade { from { opacity: 0; translate: 0 18px; } }
+@keyframes chipIn { from { opacity: 0; scale: .7; } }
+.js .hero h1 .line1 > span, .js .hero h1 .line2 > span { animation: heroLine 1s cubic-bezier(.16,1,.3,1) both; }
+.js .hero h1 .line1 > span { animation-delay: .1s; }
+.js .hero h1 .line2 > span { animation-delay: .22s; }
+/* the lead paragraph is left out on purpose: it's the page's largest text, so showing it
+   on the first frame keeps Largest Contentful Paint at the first paint */
+.js .hero-inner > :not(h1):not(.lead) { animation: heroFade .9s cubic-bezier(.16,1,.3,1) .5s both; }
+.js .hero-inner > :first-child { animation-delay: 0s; }
+.js .hero-inner > .hero-actions { animation-delay: .62s; }
+.js .hero-inner > .hero-proof { animation-delay: .74s; }
+/* the logo lands first, then the label/back link just after it */
+.js .hero-inner > .hero-brand + * { animation-delay: .08s; }
+.js .hero .chip { animation: chipIn .7s var(--ease-out-back) both, chipFloat 6s ease-in-out infinite; }
+.js .hero .chip.c1 { animation-delay: .8s, 0s; }
+.js .hero .chip.c2 { animation-delay: .88s, -1.5s; }
+.js .hero .chip.c3 { animation-delay: .96s, -3s; }
+.js .hero .chip.c4 { animation-delay: 1.04s, -4.5s; }
+.js .hero .chip.c5 { animation-delay: 1.12s, -2s; }
+.js .hero .chip.c6 { animation-delay: 1.2s, -3.5s; }
+
+/* ---------- Logo at the top of the hero (the header is hidden there) ---------- */
+.brand.hero-brand { gap: .75rem; margin-bottom: 2rem; }
+.brand.hero-brand .mark img { height: 3.6rem; animation: markFloat 3.2s ease-in-out infinite; }
+.brand.hero-brand .brand-text { text-align: left; }
+.brand.hero-brand .brand-text .wm { font-size: 2rem; }
+.brand.hero-brand .brand-text .tag { margin-top: .18rem; font-size: 1.3rem; }
+@media (max-width: 600px) {
+  .brand.hero-brand { gap: .6rem; margin-bottom: 1.5rem; }
+  .brand.hero-brand .mark img { height: 2.9rem; }
+  .brand.hero-brand .brand-text .wm { font-size: 1.6rem; }
+  .brand.hero-brand .brand-text .tag { font-size: 1.05rem; }
 }

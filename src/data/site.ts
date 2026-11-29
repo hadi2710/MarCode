@@ -87,27 +87,17 @@ export const founders: Founder[] = [
     role: 'Founder & CEO',
     initials: 'AI',
     linkedin: 'https://www.linkedin.com/in/abdullah-iftikhaar/',
-    photo: '/assets/abdullah-iftikhar.jpeg',
+    photo: '/assets/abdullah-iftikhar.webp',
     photoFocus: '50% 0%',
     quote:
       'We didn’t build MarCode Growth to follow the agency model. We built it to rethink it, bringing strategy, marketing, AI and automation together into one intelligent growth system designed to move businesses forward.',
-  },
-  {
-    name: 'Aisha Yousaf',
-    role: 'Founder & CTO',
-    initials: 'AY',
-    linkedin: 'https://www.linkedin.com/in/aisha-yousaf-ghl/',
-    photo: '/assets/aisha-yousaf.jpeg',
-    photoFocus: '50% 0%',
-    quote:
-      'Growth becomes scalable when technology, data and automation work together. At MarCode Growth, we focus on building intelligent systems that eliminate inefficiencies, unlock better decisions and give businesses the infrastructure to grow.',
   },
   {
     name: 'Muhammad Hassaan Bin Rauf',
     role: 'Founder & Director of Business Development',
     initials: 'MH',
     linkedin: 'https://www.linkedin.com/in/mhassaanbinrauf/',
-    photo: '/assets/hassaan-bin-rauf.jpeg',
+    photo: '/assets/hassaan-bin-rauf.webp',
     photoFocus: '50% 0%',
     quote:
       'Real growth begins where ambition meets execution. At MarCode Growth, we turn bold ideas into intelligent strategies, meaningful opportunities and businesses built to move forward.',
