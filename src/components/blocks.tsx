@@ -1,11 +1,10 @@
-import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { Blocks, Bot } from 'lucide-react'
 import { ArrowIcon, CheckIcon } from './icons'
 import { ServiceMock } from './mocks'
 import { Label, SplitText } from './ui'
 import { capabilities, processSteps, type Service } from '../data/site'
-import { CAPABILITY_ICONS, FLOW_STATIONS, SERVICE_ICONS, STEP_ICONS, type Chip } from '../data/visuals'
+import { CAPABILITY_ICONS, SERVICE_ICONS, STEP_ICONS, type Chip } from '../data/visuals'
 
 export function HeroChips({ chips }: { chips: Chip[] }) {
   return (
@@ -31,38 +30,6 @@ export function Ticker() {
           )
         })}
       </ul>
-    </section>
-  )
-}
-
-/**
- * "Follow one enquiry": a signal travels through five stations as you scroll
- * (left to right on desktop, top to bottom on phones). Every station is readable without motion.
- */
-export function FlowSection() {
-  return (
-    <section className="block flow" id="flow" aria-labelledby="flow-title">
-      <div className="container flow-pin">
-        <div className="section-head center">
-          <Label>Follow one enquiry</Label>
-          <SplitText id="flow-title" text="From first message to *booked call.*" />
-          <p data-anim="up">No one on your team touched this lead until it was already on the calendar.</p>
-        </div>
-        <div className="flow-track">
-          <span className="flow-rail" aria-hidden="true"><span className="flow-fill" /></span>
-          <ol className="flow-stations">
-            {FLOW_STATIONS.map(({ icon: Icon, title, meta }, i) => (
-              <li key={title} className="station" style={{ '--i': i } as CSSProperties}>
-                <span className="station-dot" aria-hidden="true"><Icon strokeWidth={1.75} /></span>
-                <span className="station-body">
-                  <b>{title}</b>
-                  <span>{meta}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
     </section>
   )
 }
