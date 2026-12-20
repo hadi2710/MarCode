@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { Link } from 'react-router'
 import { CalendarCheck, Filter, Zap } from 'lucide-react'
 import ChatDemo from '../components/ChatDemo'
 import Stats from '../components/Stats'
@@ -8,7 +9,7 @@ import { HOME_CHIPS } from '../data/visuals'
 import { ContactSection, FaqSection } from '../components/Sections'
 import { CheckIcon, LinkedInIcon, VerifiedIcon, XIcon } from '../components/icons'
 import { Brand, Btn, Label, SplitText } from '../components/ui'
-import { faqs, founders, gains, homeFaqIds, painPoints, services } from '../data/site'
+import { ADD_RESULT, caseStudies, faqs, founders, gains, homeFaqIds, painPoints, services } from '../data/site'
 import { homeMeta } from '../data/seo'
 import { useSeo } from '../hooks/use-seo'
 
@@ -120,6 +121,35 @@ export default function Home() {
       </section>
 
       <Stats />
+
+      {/* Results: a short preview of the case studies page */}
+      <section className="block tight results" id="results" aria-labelledby="results-title">
+        <div className="container">
+          <div className="services-head">
+            <div className="section-head">
+              <Label>Results</Label>
+              <SplitText id="results-title" text="Real work for *real businesses.*" />
+            </div>
+            <p className="services-intro">Websites, SEO and content the team has delivered for clients in transport, removals and HealthTech.</p>
+          </div>
+          <ul className="rs-grid">
+            {caseStudies.map((s) => (
+              <li key={s.id} data-anim="up">
+                <Link className="rs-card" to={`/case-studies#cs-${s.id}`}>
+                  <span className="rs-meta">{s.industry}</span>
+                  <b className="rs-client">{s.client}</b>
+                  {/* the result when it is confirmed, otherwise the services delivered */}
+                  <span className="rs-text">{s.outcome !== ADD_RESULT ? s.outcome : s.services.join(' · ')}</span>
+                  <span className="rs-more">Read the case study <span aria-hidden="true">→</span></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="rs-actions">
+            <Btn variant="outline" to="/case-studies">See all case studies</Btn>
+          </div>
+        </div>
+      </section>
 
       <section className="block" id="team" aria-labelledby="team-title">
         <div className="container">
