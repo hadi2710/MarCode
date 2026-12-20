@@ -9,6 +9,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
  */
 
 gsap.registerPlugin(ScrollTrigger)
+// Phones show and hide the address bar while scrolling, which resizes the viewport:
+// don't re-measure every trigger for that (it makes pinned sections jump)
+ScrollTrigger.config({ ignoreMobileResize: true })
 
 /** Everything that enters with the site-wide reveal. Nested matches are skipped (the outer one carries them). */
 const REVEAL = '[data-anim], .services-head > *, .sv'
@@ -62,11 +65,14 @@ function setupScrollMotion() {
   // only things that start below the fold are hidden
   const pending = targets.filter((el) => el.getBoundingClientRect().top > vh * 0.9)
   pending.forEach((el) => { el.style.opacity = '0'; el.style.translate = `0 ${RISE}px` })
+  const settle = (el: HTMLElement) => ['opacity', 'translate', 'will-change'].forEach((p) => el.style.removeProperty(p))
   ScrollTrigger.batch(pending, {
     start: 'top 90%',
     once: true,
     onEnter: (batch) => {
       batch.forEach((el, i) => {
+        // a compositor layer only while it moves, so the first frame doesn't stutter
+        ;(el as HTMLElement).style.willChange = 'opacity, translate'
         const p = { v: 0 }
         gsap.to(p, {
           v: 1, duration: 0.9, delay: Math.min(i, 5) * 0.08, ease: 'power3.out',
@@ -74,12 +80,12 @@ function setupScrollMotion() {
             ;(el as HTMLElement).style.opacity = String(p.v)
             ;(el as HTMLElement).style.translate = `0 ${(1 - p.v) * RISE}px`
           },
-          onComplete: () => { (el as HTMLElement).style.removeProperty('opacity'); (el as HTMLElement).style.removeProperty('translate') },
+          onComplete: () => settle(el as HTMLElement),
         })
       })
     },
   })
-  const restore = () => pending.forEach((el) => { el.style.removeProperty('opacity'); el.style.removeProperty('translate') })
+  const restore = () => pending.forEach(settle)
 
   // 2. Follow one enquiry: the chat, CRM and calendar play out with the scroll
   setupFlow(mm)

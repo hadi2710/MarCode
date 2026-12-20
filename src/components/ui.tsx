@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, type AnchorHTMLAttributes, type ElementType } from 'react'
 import { Link } from 'react-router'
 import { ArrowIcon, Mark } from './icons'
-import { canHover, prefersReducedMotion } from '../lib/motion'
+import { canHover, easeLoop, prefersReducedMotion } from '../lib/motion'
 
 type BtnProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'> & {
   children: string
@@ -22,25 +22,28 @@ export function Btn({ children, variant = 'primary', small, block, to, className
     const el = ref.current
     const inner = innerRef.current
     if (!el || !inner || block || !canHover() || prefersReducedMotion()) return
-    const ease = 'transform .5s cubic-bezier(.2,.8,.2,1)'
-    const base = getComputedStyle(el).transition
-    el.style.transition = (base ? base + ',' : '') + ease
-    inner.style.transition = ease
+    // [x, y] offset of the button; the label moves half as far for a little depth
+    const offset = easeLoop([0, 0], ([x, y]) => {
+      const still = x === 0 && y === 0
+      el.style.transform = still ? '' : `translate3d(${x}px,${y}px,0)`
+      inner.style.transform = still ? '' : `translate3d(${x / 2}px,${y / 2}px,0)`
+    }, 0.18)
     const move = (e: MouseEvent) => {
+      // measure the resting position: subtract the offset the button already has
       const r = el.getBoundingClientRect()
-      const dx = e.clientX - (r.left + r.width / 2)
-      const dy = e.clientY - (r.top + r.height / 2)
-      el.style.transform = `translate(${dx * 0.3}px,${dy * 0.4}px)`
-      inner.style.transform = `translate(${dx * 0.15}px,${dy * 0.2}px)`
+      const dx = e.clientX - (r.left + r.width / 2 - offset.current[0])
+      const dy = e.clientY - (r.top + r.height / 2 - offset.current[1])
+      offset.set([dx * 0.3, dy * 0.4])
     }
-    const leave = () => { el.style.transform = ''; inner.style.transform = '' }
+    const leave = () => offset.set([0, 0])
     el.addEventListener('mousemove', move)
     el.addEventListener('mouseleave', leave)
     return () => {
       el.removeEventListener('mousemove', move)
       el.removeEventListener('mouseleave', leave)
-      el.style.transition = ''
-      leave()
+      offset.stop()
+      el.style.transform = ''
+      inner.style.transform = ''
     }
   }, [block])
 

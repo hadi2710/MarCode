@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CheckIcon, Mark, ReplayIcon } from './icons'
-import { canHover, prefersReducedMotion } from '../lib/motion'
+import { canHover, easeLoop, prefersReducedMotion } from '../lib/motion'
 
 // Pause before each step appears (ms). Index 2 is the typing indicator.
 const DELAYS = [300, 700, 900, 1500, 300, 1400, 1200, 900, 1500]
@@ -41,16 +41,19 @@ export default function ChatDemo() {
     }, { threshold: 0.3 })
     io.observe(chat)
 
-    // Gentle 3D tilt toward the mouse
+    // Gentle 3D tilt toward the mouse, eased per frame ([rotateY, rotateX] in degrees)
     const hover = canHover()
+    const tilt = easeLoop([0, 0], ([ry, rx]) => {
+      chat.style.transform = ry === 0 && rx === 0 ? '' : `perspective(1000px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`
+    }, 0.12)
     const move = (e: MouseEvent) => {
       const r = chat.getBoundingClientRect()
       const px = (e.clientX - r.left) / r.width - 0.5
       const py = (e.clientY - r.top) / r.height - 0.5
       chat.classList.add('tilting')
-      chat.style.transform = `perspective(1000px) rotateY(${(px * 8).toFixed(2)}deg) rotateX(${(-py * 8).toFixed(2)}deg)`
+      tilt.set([px * 8, -py * 8])
     }
-    const leave = () => { chat.classList.remove('tilting'); chat.style.transform = '' }
+    const leave = () => { chat.classList.remove('tilting'); tilt.set([0, 0]) }
     if (hover) { chat.addEventListener('mousemove', move); chat.addEventListener('mouseleave', leave) }
 
     return () => {
@@ -58,6 +61,8 @@ export default function ChatDemo() {
       io.disconnect()
       chat.removeEventListener('mousemove', move)
       chat.removeEventListener('mouseleave', leave)
+      tilt.stop()
+      chat.style.transform = ''
     }
   }, [play, reduce])
 
