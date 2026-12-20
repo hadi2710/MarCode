@@ -1,5 +1,6 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { CALENDLY_URL, EMAIL, type Faq } from '../data/site'
+import { calendlyUrl, isCalendlyEvent, onBookingRequest, requestBooking, type BookingRequest } from '../lib/booking'
 import { CalendarIcon, CheckIcon, ClockIcon, Mark, VideoIcon } from './icons'
 import { Btn, Label, SplitText } from './ui'
 
@@ -42,22 +43,93 @@ export function ContactSection({ title = 'Let’s put AI *to work for you.*' }: 
             <p className="cta-mail">Prefer email? <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
           </div>
 
-          <div className="book">
-            <div className="book-head">
-              <span className="cal"><CalendarIcon /></span>
-              <div><h3>Free strategy call</h3><p>Pick a time that suits you</p></div>
-            </div>
-            <ul className="book-meta">
-              <li><ClockIcon />30 minutes</li>
-              <li><VideoIcon />Video call, link sent on booking</li>
-              <li><CheckIcon strokeWidth={2} />Walk away with a clear automation plan</li>
-            </ul>
-            <Btn variant="primary" href={CALENDLY_URL} target="_blank" rel="noopener">Choose a time</Btn>
-            <p className="fine">Opens Calendly in a new tab. No payment, no commitment.</p>
-          </div>
+          <BookingCard />
           <Mark className="cta-mark" sizes="288px" lazy />
         </div>
       </div>
     </section>
+  )
+}
+
+/**
+ * The booking card. "Choose a time" (or any "Book a call" button, or the chat assistant) swaps it
+ * for Calendly's calendar right here on the page. The calendar only loads once asked for, so
+ * visitors who never book don't download it.
+ */
+function BookingCard() {
+  const [request, setRequest] = useState<BookingRequest | null>(null)
+  const [loaded, setLoaded] = useState(false)
+  const [height, setHeight] = useState(700)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const focusOnOpen = useRef(false)
+
+  const current = useRef<BookingRequest | null>(null)
+
+  useEffect(() => onBookingRequest((r) => {
+    // already open with the same details: keep the calendar where the visitor left it
+    if (current.current && current.current.details === r.details) return
+    current.current = r
+    setLoaded(false)
+    setRequest(r)
+  }), [])
+
+  // Calendly reports its content height, so the frame never needs its own scrollbar
+  useEffect(() => {
+    if (!request) return
+    const onMessage = (e: MessageEvent) => {
+      if (!isCalendlyEvent(e, 'calendly.page_height')) return
+      const h = parseInt(String(e.data.payload?.height), 10)
+      if (h > 0) setHeight(Math.max(560, Math.min(h, 1200)))
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [request])
+
+  useEffect(() => {
+    if (request && focusOnOpen.current) { focusOnOpen.current = false; headingRef.current?.focus() }
+  }, [request])
+
+  if (!request) {
+    return (
+      <div className="book">
+        <div className="book-head">
+          <span className="cal"><CalendarIcon /></span>
+          <div><h3>Free strategy call</h3><p>Pick a time that suits you</p></div>
+        </div>
+        <ul className="book-meta">
+          <li><ClockIcon />30 minutes</li>
+          <li><VideoIcon />Video call, link sent on booking</li>
+          <li><CheckIcon strokeWidth={2} />Walk away with a clear automation plan</li>
+        </ul>
+        <Btn
+          variant="primary"
+          href={CALENDLY_URL}
+          onClick={(e) => { e.preventDefault(); focusOnOpen.current = true; requestBooking({ source: 'contact' }) }}
+        >
+          Choose a time
+        </Btn>
+        <p className="fine">Pick a slot right here. No payment, no commitment.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="book is-embed">
+      <div className="book-embed-head">
+        <h3 ref={headingRef} tabIndex={-1}>Choose a time for your call</h3>
+        <a href={calendlyUrl(request, false)} target="_blank" rel="noopener">
+          Open in a new tab<span className="sr-only"> (Calendly)</span>
+        </a>
+      </div>
+      <div className="book-embed" style={{ height }}>
+        {!loaded && <p className="book-loading" role="status">Loading the calendar…</p>}
+        <iframe
+          src={calendlyUrl(request)}
+          title="Book a free 30-minute strategy call with MarCode Growth (Calendly)"
+          onLoad={() => setLoaded(true)}
+          className={loaded ? 'ready' : undefined}
+        />
+      </div>
+    </div>
   )
 }

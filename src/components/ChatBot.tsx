@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { ChatIcon, CloseIcon, Mark } from './icons'
 import { Btn } from './ui'
-import { CALENDLY_URL, EMAIL } from '../data/site'
+import { EMAIL } from '../data/site'
+import { track } from '../lib/analytics'
+import { requestBooking } from '../lib/booking'
 import { prefersReducedMotion } from '../lib/motion'
 
 // ===== Scripted chat assistant (no server, no API key) =====
@@ -56,6 +58,16 @@ const FLOW: Record<string, Node> = {
   fallback: { say: [`The team can answer that properly on a quick call, or by email at ${mail}.`], opts: MENU },
 }
 
+/** The visitor's answers, passed to Calendly so the team sees them with the booking. */
+function leadSummary(l: Lead) {
+  const parts = [l.biz && `Business: ${l.biz}`, l.vol && `Enquiries per week: ${l.vol}`, l.chan && `Most enquiries arrive by: ${l.chan}`].filter(Boolean)
+  return parts.length ? `${parts.join('. ')}. (From the website chat assistant)` : undefined
+}
+
+/** On phones the chat covers the whole screen, so the page behind it is taken out of reach (must match the CSS breakpoint). */
+const FULLSCREEN = '(max-width: 560px)'
+const BACKGROUND = '#main, header, footer, .skip'
+
 type Item =
   | { key: number; kind: 'bot'; html: string }
   | { key: number; kind: 'me'; text: string }
@@ -82,6 +94,9 @@ export default function ChatBot() {
   const alive = useRef(true)
   const logRef = useRef<HTMLDivElement>(null)
   const launchRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLElement>(null)
+  /** Move focus to the next set of reply options when they appear (after opening, or after picking one) */
+  const focusOptions = useRef(false)
   const root = document.documentElement
 
   const push = useCallback((item: NewItem) => setItems((list) => [...list, { ...item, key: nextKey.current++ } as Item]), [])
@@ -101,10 +116,21 @@ export default function ChatBot() {
       await wait(180)
       if (!alive.current) return
     }
+    if (id === 'book') track('chat_book_option')
     if (node.card) push({ kind: 'card' })
     if (node.opts) push({ kind: 'qr', opts: node.opts })
     busy.current = false
   }, [push])
+
+  const focusFirstOption = useCallback(() => {
+    const btn = logRef.current?.querySelector<HTMLButtonElement>('.bot-qr button')
+    const active = document.activeElement
+    // only when focus is in the chat (or was lost), never pulled away from elsewhere on the page
+    if (btn && (!active || active === document.body || panelRef.current?.contains(active) || active === launchRef.current)) {
+      btn.focus({ preventScroll: true })
+      focusOptions.current = false
+    }
+  }, [])
 
   const openBot = useCallback(() => {
     setTeaser(false)
@@ -112,19 +138,27 @@ export default function ChatBot() {
     store.set('bot-seen', '1')
     root.classList.add('bot-open', 'bot-seen')
     setOpen(true)
+    // focus goes into the chat right away, then on to the first reply option once it appears
+    focusOptions.current = true
+    requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }))
     if (!started.current) { started.current = true; go('start') }
-    // keyboard users land on the first option once it appears
-    setTimeout(() => {
-      const q = logRef.current?.querySelector<HTMLButtonElement>('.bot-qr button')
-      if (q && document.activeElement === launchRef.current) q.focus({ preventScroll: true })
-    }, 2600)
-  }, [go, root])
+    else requestAnimationFrame(() => focusFirstOption())
+  }, [focusFirstOption, go, root])
 
   const closeBot = useCallback(() => {
     root.classList.remove('bot-open')
     setOpen(false)
+    focusOptions.current = false
     launchRef.current?.focus({ preventScroll: true })
   }, [root])
+
+  // Full-screen chat on phones: keep screen readers and Tab inside it while it's open
+  useEffect(() => {
+    if (!open || !window.matchMedia(FULLSCREEN).matches) return
+    const els = Array.from(document.querySelectorAll<HTMLElement>(BACKGROUND))
+    els.forEach((el) => { el.inert = true })
+    return () => els.forEach((el) => { el.inert = false })
+  }, [open])
 
   // Mount: restore "seen" state, schedule the teaser, Escape to close
   useEffect(() => {
@@ -157,13 +191,25 @@ export default function ChatBot() {
   useEffect(() => {
     const log = logRef.current
     if (log) log.scrollTop = log.scrollHeight
-  }, [items])
+    if (focusOptions.current && items[items.length - 1]?.kind === 'qr') focusFirstOption()
+  }, [focusFirstOption, items])
 
   const choose = (o: Opt) => {
     if (busy.current) return
     if (o[2]) lead.current[o[2]] = o[0]
+    // the buttons are about to disappear: keep keyboard and screen-reader users in the conversation
+    focusOptions.current = true
+    panelRef.current?.focus({ preventScroll: true })
     push({ kind: 'me', text: o[0] })
     go(o[1])
+  }
+
+  const book = () => {
+    requestBooking({ source: 'chat', details: leadSummary(lead.current) })
+    // the link itself scrolls to the calendar (#contact, or the home page's on pages without one)
+    root.classList.remove('bot-open')
+    setOpen(false)
+    focusOptions.current = false
   }
 
   return (
@@ -179,34 +225,39 @@ export default function ChatBot() {
         <button type="button" aria-label="Dismiss" tabIndex={-1} onClick={(e) => { e.stopPropagation(); setTeaser(false); store.set('bot-teaser', '1') }}>×</button>
       </div>
 
-      <section className="bot" id="bot" role="dialog" aria-label="MarCode assistant" aria-modal="false">
+      <section className="bot" id="bot" ref={panelRef} role="dialog" aria-labelledby="bot-title" aria-describedby="bot-note" aria-modal="false" tabIndex={-1}>
         <div className="bot-head">
           <Mark className="bot-mark" />
-          <div><strong>MarCode assistant</strong><span className="status">Replies instantly</span></div>
+          <div><h2 id="bot-title" className="bot-title">MarCode assistant</h2><span className="status">Replies instantly</span></div>
           <button className="x" type="button" aria-label="Close chat" onClick={closeBot}><CloseIcon /></button>
         </div>
-        <div className="bot-log" ref={logRef} aria-live="polite" data-lenis-prevent="">
+        <div className="bot-log" ref={logRef} role="log" aria-live="polite" aria-relevant="additions" data-lenis-prevent="">
           {items.map((it) => {
             switch (it.kind) {
-              case 'bot': return <div key={it.key} className="msg in" dangerouslySetInnerHTML={{ __html: it.html }} />
-              case 'me': return <div key={it.key} className="msg out">{it.text}</div>
-              case 'typing': return <div key={it.key} className="typing"><span /><span /><span /></div>
+              case 'bot': return (
+                <div key={it.key} className="msg in">
+                  <span className="sr-only">Assistant: </span>
+                  <span dangerouslySetInnerHTML={{ __html: it.html }} />
+                </div>
+              )
+              case 'me': return <div key={it.key} className="msg out"><span className="sr-only">You: </span>{it.text}</div>
+              case 'typing': return <div key={it.key} className="typing" aria-hidden="true"><span /><span /><span /></div>
               case 'card': return (
                 <div key={it.key} className="bot-card">
                   <strong>Free 30-minute strategy call</strong>
                   <p>Video call. You’ll get a clear plan for where AI saves your team the most time.</p>
-                  <Btn variant="primary" block href={CALENDLY_URL} target="_blank" rel="noopener">Choose a time</Btn>
+                  <Btn variant="primary" block href="#contact" onClick={book}>Choose a time</Btn>
                 </div>
               )
               case 'qr': return (
-                <div key={it.key} className="bot-qr">
+                <div key={it.key} className="bot-qr" role="group" aria-label="Reply options">
                   {it.opts.map((o) => <button key={o[0]} type="button" onClick={() => choose(o)}>{o[0]}</button>)}
                 </div>
               )
             }
           })}
         </div>
-        <p className="bot-note">Pick an option above. For anything detailed, book a call.</p>
+        <p className="bot-note" id="bot-note">Pick an option above. For anything detailed, book a call.</p>
       </section>
 
       <button
