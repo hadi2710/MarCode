@@ -7,7 +7,11 @@ const NAV = [
   { href: '#process', label: 'How we work' },
   { href: '#team', label: 'Founders' },
   { href: '#faq', label: 'FAQ' },
+  { href: '/case-studies', label: 'Case studies' },
 ]
+
+/** Section links (#...) point at the home page from other pages; page links (/...) are used as they are. */
+const navHref = (href: string, isHome: boolean) => (href.startsWith('/') || isHome ? href : `/${href}`)
 
 /** The header slides in once the panel after the hero has climbed to this fraction of the viewport height from the top. */
 const REVEAL_AT = 0.3
@@ -74,7 +78,7 @@ export default function Header() {
             <Brand href={isHome ? '#top' : '/'} />
             <nav className="nav" aria-label="Main">
               {NAV.map((n) => (
-                <a key={n.href} href={isHome ? n.href : `/${n.href}`} className="nav-link">
+                <a key={n.href} href={navHref(n.href, isHome)} className="nav-link">
                   <span data-t={n.label}>{n.label}</span>
                 </a>
               ))}
@@ -96,7 +100,7 @@ export default function Header() {
           </div>
           <nav id="mobile-menu" className="mobile-menu" aria-label="Main" hidden={!menuOpen}>
             {NAV.map((n) => (
-              <a key={n.href} href={isHome ? n.href : `/${n.href}`} onClick={() => setMenuOpen(false)}>{n.label}</a>
+              <a key={n.href} href={navHref(n.href, isHome)} onClick={() => setMenuOpen(false)}>{n.label}</a>
             ))}
           </nav>
         </div>

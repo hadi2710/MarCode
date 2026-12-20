@@ -7,6 +7,7 @@ import Cursor from './components/Cursor'
 import Home from './pages/Home'
 import ServicePage from './pages/ServicePage'
 import Privacy from './pages/Privacy'
+import CaseStudies from './pages/CaseStudies'
 import NotFound from './pages/NotFound'
 import { trackPageView } from './lib/analytics'
 import { usePageMotion } from './hooks/use-page-motion'
@@ -26,6 +27,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/services/:id" element={<ServicePage />} />
+          <Route path="/case-studies" element={<CaseStudies />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

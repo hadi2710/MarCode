@@ -224,3 +224,81 @@ export const stats = [
   { count: '20', prefix: '', suffix: ' hrs', label: 'Saved per week, per team' },
   { count: '24', prefix: '', suffix: '/7', label: 'Always answering' },
 ]
+
+export type CaseStudy = {
+  id: string
+  client: string
+  industry: string
+  /** When the work ran, as shown on the card */
+  period: string
+  services: string[]
+  problem: string
+  built: string[]
+  /** Only outcomes the team can stand behind. Leave out anything without a number from the client. */
+  outcome: string
+  /** Live site, when the client's site is still up */
+  url?: string
+  /** Screenshot under public/, 16:9 or close to it */
+  image?: string
+  imageAlt?: string
+}
+
+/**
+ * Client work by the founders. Facts here come from the work itself: add a number
+ * (traffic, rankings, enquiries) only once the client has confirmed it.
+ */
+export const caseStudies: CaseStudy[] = [
+  {
+    id: 'aaw-limo',
+    client: 'AAW Limo Service',
+    industry: 'Luxury transport, Boston and Fall River',
+    period: '2024',
+    services: ['Technical SEO', 'On-page SEO', 'Keyword research'],
+    problem:
+      'A local chauffeur business competing for high-intent local searches, with indexing, metadata and site structure issues holding its pages back.',
+    built: [
+      'A full technical SEO audit, then fixes for indexing, metadata and site structure',
+      'Keyword research around the services and areas the business actually covers',
+      'Rewritten, optimised page content for the searches that bring in bookings',
+      'Performance and user experience improvements across the site',
+    ],
+    outcome: 'Organic traffic increased after the audit fixes and content changes went live.',
+    url: 'https://aawlimoservice.com',
+    image: '/assets/work/aaw-limo-home.webp',
+    imageAlt: 'The AAW Limo Service home page: “AAW Limo Service, luxury transport” over a night-time city road',
+  },
+  {
+    id: 'codexter-labs',
+    client: 'Codexter Labs',
+    industry: 'HealthTech and MedTech product engineering',
+    period: '2024',
+    services: ['WordPress', 'Website UX', 'SEO'],
+    problem:
+      'A fast-growing technology company whose website needed to match the brand and support its marketing, without losing performance or breaking what already worked.',
+    built: [
+      'A move to a new WordPress theme with performance and functionality kept intact',
+      'A clearer site structure and a more responsive layout on every screen size',
+      'SEO, content updates and performance improvements alongside the redesign',
+      'Brand alignment with the company’s marketing team',
+    ],
+    outcome: 'A modern, user-friendly website that supports the company’s digital growth.',
+    url: 'https://codexterlabs.com',
+    image: '/assets/work/codexter-labs-home.webp',
+    imageAlt: 'The Codexter Labs home page: “We engineer the future of healthcare.”',
+  },
+  {
+    id: 'dismove-removals',
+    client: 'Dismove Removals',
+    industry: 'Home and office removals, Guildford, UK',
+    period: '2025',
+    services: ['Website build', 'SEO', 'Content'],
+    problem: 'A new removals company starting with no website and no presence in search.',
+    built: [
+      'A responsive WordPress website built from scratch',
+      'On-page and technical SEO from day one',
+      '50+ SEO-focused blog articles written, published and optimised',
+      'Page speed, site structure and user experience improvements',
+    ],
+    outcome: 'Launched a complete website with 50+ articles targeting local removals searches.',
+  },
+]

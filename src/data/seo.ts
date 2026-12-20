@@ -68,6 +68,14 @@ export const privacyMeta: PageMeta = {
   imageAlt: 'MarCode Growth logo',
 }
 
+export const caseStudiesMeta: PageMeta = {
+  path: '/case-studies',
+  title: 'Case studies | MarCode Growth',
+  description: 'Client work by the MarCode Growth team: websites, technical SEO and content for transport, removals and HealthTech businesses.',
+  image: DEFAULT_IMAGE,
+  imageAlt: 'MarCode Growth logo',
+}
+
 export const notFoundMeta: PageMeta = {
   path: '/404',
   title: 'Page not found | MarCode Growth',
@@ -78,7 +86,7 @@ export const notFoundMeta: PageMeta = {
 }
 
 /** Every real route, in sitemap order */
-export const pages: PageMeta[] = [homeMeta, ...serviceMetas, privacyMeta]
+export const pages: PageMeta[] = [homeMeta, ...serviceMetas, caseStudiesMeta, privacyMeta]
 
 export const metaForService = (id: string) => serviceMetas.find((m) => m.path === `/services/${id}`)
 
