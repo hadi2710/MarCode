@@ -72,8 +72,9 @@ export const caseStudiesMeta: PageMeta = {
   path: '/case-studies',
   title: 'Case studies | MarCode Growth',
   description: 'Client work by the MarCode Growth team: websites, technical SEO and content for transport, removals and HealthTech businesses.',
-  image: DEFAULT_IMAGE,
-  imageAlt: 'MarCode Growth logo',
+  shareTitle: 'Case studies: Real work for real businesses',
+  image: '/assets/og/case-studies.jpg',
+  imageAlt: 'Case studies by MarCode Growth: Real work for real businesses.',
 }
 
 export const notFoundMeta: PageMeta = {

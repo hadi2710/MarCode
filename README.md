@@ -49,7 +49,7 @@ With neither set, no analytics script loads. The privacy policy's analytics sect
 - `build/seo-pages.ts`: Vite plugin that writes the per-route HTML files and `sitemap.xml`
 - `src/lib/analytics.ts`, `src/lib/booking.ts`: analytics and the Calendly booking flow
 - `src/pages/Privacy.tsx`, `src/pages/NotFound.tsx`: privacy policy and 404 page
-- `scripts/og-images.ts`: redraws the service share images in `public/assets/og/`
+- `scripts/og-images.ts`: redraws the share images in `public/assets/og/` (services and case studies; `node scripts/og-images.ts case-studies` redraws just one)
 - `brand/`: full-size logo files (not deployed)
 
 See `TODO.md` for open items.
