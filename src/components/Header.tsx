@@ -91,7 +91,7 @@ export default function Header() {
               >
                 <span className="menu-lines" aria-hidden="true"><span /><span /></span>
               </button>
-              <Btn variant="accent" small href="#contact">Book a call</Btn>
+              <Btn variant="accent" small href="#contact" data-book="header">Book a call</Btn>
             </div>
           </div>
           <nav id="mobile-menu" className="mobile-menu" aria-label="Main" hidden={!menuOpen}>

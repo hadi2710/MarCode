@@ -1,6 +1,21 @@
 export const CALENDLY_URL = 'https://calendly.com/bd-marcodegrowth/30min'
 export const EMAIL = 'bd.marcodegrowth@gmail.com'
 
+/**
+ * Details for the privacy policy that only the business can confirm.
+ * Each placeholder is shown on the page in [square brackets] until it is filled in.
+ */
+export const LEGAL = {
+  /** Registered company name, e.g. "MarCode Growth (Private) Limited" */
+  companyName: '[Registered company name]',
+  /** Registered or business address */
+  address: '[Business address]',
+  /** Where the website is hosted, e.g. "Vercel", "Netlify", "Cloudflare Pages" */
+  host: '[Website hosting provider]',
+  /** Date this policy was last updated, e.g. "20 December 2026" */
+  updated: '[Date]',
+}
+
 export type Service = {
   id: string
   title: string

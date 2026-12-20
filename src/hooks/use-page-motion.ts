@@ -49,8 +49,10 @@ export function usePageMotion() {
       const url = new URL(a.href)
       if (url.origin !== location.origin || !url.hash) return
       e.preventDefault()
-      if (url.pathname === location.pathname) scrollToHash(url.hash, lenisRef.current, true)
-      else navigate(url.pathname + url.hash)
+      // a section this page doesn't have (e.g. #contact on the privacy page) lives on the home page
+      const here = url.pathname === location.pathname
+      if (here && hashTarget(url.hash)) scrollToHash(url.hash, lenisRef.current, true)
+      else navigate((here ? '/' : url.pathname) + url.hash)
     }
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
@@ -106,6 +108,11 @@ export function usePageMotion() {
 
     return () => cleanups.forEach((fn) => fn())
   }, [pathname])
+}
+
+function hashTarget(hash: string) {
+  if (hash === '#top') return document.body
+  try { return document.querySelector<HTMLElement>(hash) } catch { return null }
 }
 
 function scrollToHash(hash: string, lenis: Lenis | null, smooth: boolean) {

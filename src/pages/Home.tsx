@@ -9,15 +9,13 @@ import { ContactSection, FaqSection } from '../components/Sections'
 import { CheckIcon, LinkedInIcon, VerifiedIcon, XIcon } from '../components/icons'
 import { Brand, Btn, Label, SplitText } from '../components/ui'
 import { faqs, founders, gains, homeFaqIds, painPoints, services } from '../data/site'
-import { useDocumentTitle } from '../hooks/use-document-title'
+import { homeMeta } from '../data/seo'
+import { useSeo } from '../hooks/use-seo'
 
 const d = (s: number | string) => ({ '--d': typeof s === 'number' ? `${s.toFixed(2)}s` : s }) as CSSProperties
 
 export default function Home() {
-  useDocumentTitle(
-    'MarCode Growth | AI chatbots, AI agents and automation',
-    'MarCode Growth builds AI chatbots, AI agents and workflow automations that reply to every enquiry in seconds, qualify leads and book meetings for you.',
-  )
+  useSeo(homeMeta)
   const homeFaqs = homeFaqIds.map((id) => faqs.find((f) => f.id === id)!).filter(Boolean)
 
   return (
@@ -37,7 +35,7 @@ export default function Home() {
             We build AI agents that reply to every enquiry in seconds, qualify the lead and book the meeting, day or night, so your team only talks to people ready to buy.
           </p>
           <div className="hero-actions">
-            <Btn variant="primary" href="#contact">Book a strategy call</Btn>
+            <Btn variant="primary" href="#contact" data-book="hero">Book a strategy call</Btn>
             <Btn variant="outline" href="#solutions">See what we build</Btn>
           </div>
           <ul className="hero-proof">

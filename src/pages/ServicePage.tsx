@@ -1,4 +1,4 @@
-import { Link, Navigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { Bot, CircleAlert } from 'lucide-react'
 import { HeroChips, ProcessSection, ServiceCard, Ticker } from '../components/blocks'
 import { SERVICE_EXTRAS, SERVICE_ICONS } from '../data/visuals'
@@ -7,12 +7,14 @@ import { ContactSection, FaqSection } from '../components/Sections'
 import { ArrowLeftIcon, CheckIcon } from '../components/icons'
 import { Brand, Btn, Label, SplitText } from '../components/ui'
 import { faqs, services, type Service } from '../data/site'
-import { useDocumentTitle } from '../hooks/use-document-title'
+import { metaForService } from '../data/seo'
+import { useSeo } from '../hooks/use-seo'
+import NotFound from './NotFound'
 
 export default function ServicePage() {
   const { id } = useParams<{ id: string }>()
   const index = services.findIndex((item) => item.id === id)
-  if (index < 0) return <Navigate to="/" replace />
+  if (index < 0) return <NotFound />
   // key forces a fresh mount (and fresh scroll motion) when switching between services
   return <ServicePageContent key={services[index].id} service={services[index]} index={index} />
 }
@@ -35,7 +37,7 @@ function splitHeadline(text: string): [string, string] {
 const inSentence = (t: string) => (/^[A-Z]{2,}\b/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1))
 
 function ServicePageContent({ service, index }: { service: Service; index: number }) {
-  useDocumentTitle(`${service.title} | MarCode Growth`, service.description)
+  useSeo(metaForService(service.id)!)
   const relatedFaqs = faqs.filter((faq) => service.relatedFaqIds.includes(faq.id))
   const others = services.map((s, i) => ({ s, n: i + 1 })).filter(({ s }) => s.id !== service.id)
   const extras = SERVICE_EXTRAS[service.id]
@@ -59,7 +61,7 @@ function ServicePageContent({ service, index }: { service: Service; index: numbe
             </h1>
             <p className="lead">{service.description}</p>
             <div className="hero-actions">
-              <Btn variant="primary" href="#contact">Book a strategy call</Btn>
+              <Btn variant="primary" href="#contact" data-book={`service-hero-${service.id}`}>Book a strategy call</Btn>
               <Btn variant="outline" href="#overview">See what you get</Btn>
             </div>
           </div>
