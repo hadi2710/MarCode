@@ -5,15 +5,19 @@ export const EMAIL = 'bd.marcodegrowth@gmail.com'
  * Details for the privacy policy that only the business can confirm.
  * Each placeholder is shown on the page in [square brackets] until it is filled in.
  */
+/**
+ * Details for the privacy page. Leave a field empty ('') until it's confirmed: the page leaves it out
+ * and still reads correctly, then shows it as soon as it's filled in.
+ */
 export const LEGAL = {
-  /** Registered company name, e.g. "MarCode Growth (Private) Limited" */
-  companyName: '[Registered company name]',
-  /** Registered or business address */
-  address: '[Business address]',
-  /** Where the website is hosted, e.g. "Vercel", "Netlify", "Cloudflare Pages" */
-  host: '[Website hosting provider]',
-  /** Date this policy was last updated, e.g. "20 December 2026" */
-  updated: '[Date]',
+  /** Registered company name, e.g. "MarCode Growth (Private) Limited". Empty: the page says "MarCode Growth" */
+  companyName: '',
+  /** Registered or business address. Empty: left out of "Who we are" */
+  address: '',
+  /** Where the website is hosted, e.g. "Vercel", "Netlify", "Cloudflare Pages". Empty: "our hosting provider" */
+  host: '',
+  /** Date this policy was last changed; update it whenever the wording changes */
+  updated: '20 December 2026',
 }
 
 export type Service = {
