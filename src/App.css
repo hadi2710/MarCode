@@ -921,10 +921,6 @@ footer .brand-text .tag { font-size: .76rem; }
 .cs-link { display: inline-block; margin-top: 1.25rem; font-weight: 600; color: var(--logo-deep); text-decoration: underline; text-underline-offset: 3px; }
 .cs-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; margin-top: clamp(4rem, 8vw, 6rem); padding: clamp(1.75rem, 4vw, 2.75rem); border-radius: 1.5rem; background: var(--ink); color: #fff; }
 .cs-cta h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); line-height: 1.05; max-width: 28rem; }
-/* Case study result still to fill in: shown only in development (see CaseStudies.tsx) */
-.cs-todo { border: 2px dashed #d97706; background: #fffbeb; }
-.cs-todo b { color: #b45309; }
-.cs-todo ul { margin-top: .4rem; padding-left: 1.1rem; list-style: disc; display: grid; gap: .3rem; font-size: .9rem; color: #3a4252; }
 /* Home: Results preview of the case studies */
 .rs-grid { list-style: none; display: grid; gap: 1rem; margin-top: clamp(2.5rem, 5vw, 3.5rem); }
 @media (min-width: 768px) { .rs-grid { grid-template-columns: repeat(3, 1fr); } }

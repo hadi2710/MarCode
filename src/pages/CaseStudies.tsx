@@ -1,6 +1,6 @@
 import { Btn, Label } from '../components/ui'
 import { caseStudiesMeta } from '../data/seo'
-import { ADD_RESULT, caseStudies, type CaseStudy } from '../data/site'
+import { caseStudies, type CaseStudy } from '../data/site'
 import { useSeo } from '../hooks/use-seo'
 
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, '')
@@ -33,15 +33,7 @@ function Study({ s, i }: { s: CaseStudy; i: number }) {
         <ul className="cs-list">
           {s.built.map((b) => <li key={b}>{b}</li>)}
         </ul>
-        {s.outcome !== ADD_RESULT ? (
-          <p className="cs-outcome"><b>Outcome</b>{s.outcome}</p>
-        ) : import.meta.env.DEV && (
-          // Only while developing: a reminder of the numbers still missing. Never shown on the live site.
-          <div className="cs-outcome cs-todo">
-            <b>{ADD_RESULT}</b>
-            {s.resultTodo && <ul>{s.resultTodo.map((t) => <li key={t}>{t}</li>)}</ul>}
-          </div>
-        )}
+        <p className="cs-outcome"><b>Outcome</b>{s.outcome}</p>
         {s.url && (
           <a className="cs-link" href={s.url} target="_blank" rel="noopener">
             See the live site: {host(s.url)} <span aria-hidden="true">↗</span>

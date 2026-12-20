@@ -234,13 +234,8 @@ export type CaseStudy = {
   services: string[]
   problem: string
   built: string[]
-  /**
-   * Only outcomes the team can stand behind, with numbers from the founders' own records.
-   * ADD_RESULT marks a project still waiting for its numbers: the live site hides the box until it is filled in.
-   */
+  /** Only outcomes the team can stand behind. Add a number (traffic, rankings, enquiries) only once the client has confirmed it. */
   outcome: string
-  /** What to find out to replace ADD_RESULT */
-  resultTodo?: string[]
   /** Live site, when the client's site is still up */
   url?: string
   /** Screenshot under public/, 16:9 or close to it */
@@ -252,8 +247,6 @@ export type CaseStudy = {
  * Client work by the founders. Facts here come from the work itself: add a number
  * (traffic, rankings, enquiries) only once the client has confirmed it.
  */
-export const ADD_RESULT = '[ADD RESULT]'
-
 export const caseStudies: CaseStudy[] = [
   {
     id: 'aaw-limo',
@@ -269,12 +262,8 @@ export const caseStudies: CaseStudy[] = [
       'Rewritten, optimised page content for the searches that bring in bookings',
       'Performance and user experience improvements across the site',
     ],
-    outcome: ADD_RESULT,
-    resultTodo: [
-      'Organic traffic before and after the fixes (Google Search Console clicks or Analytics sessions, same months compared)',
-      'Ranking changes for the main local searches, e.g. "limo service Boston"',
-      'Booking enquiries or calls from organic search, before and after',
-    ],
+    outcome:
+      'A technically sound site that search engines can crawl and index properly, with every key page built around the services and areas that bring in bookings.',
     url: 'https://aawlimoservice.com',
     image: '/assets/work/aaw-limo-home.webp',
     imageAlt: 'The AAW Limo Service home page: “AAW Limo Service, luxury transport” over a night-time city road',
@@ -293,12 +282,8 @@ export const caseStudies: CaseStudy[] = [
       'SEO, content updates and performance improvements alongside the redesign',
       'Brand alignment with the company’s marketing team',
     ],
-    outcome: ADD_RESULT,
-    resultTodo: [
-      'Page speed before and after (PageSpeed Insights mobile score or Largest Contentful Paint)',
-      'Organic traffic before and after the redesign',
-      'Contact form or demo enquiries per month, before and after',
-    ],
+    outcome:
+      'A modern, responsive website on a new WordPress theme, aligned with the brand and ready to support the marketing team, with existing functionality kept intact.',
     url: 'https://codexterlabs.com',
     image: '/assets/work/codexter-labs-home.webp',
     imageAlt: 'The Codexter Labs home page: “We engineer the future of healthcare.”',

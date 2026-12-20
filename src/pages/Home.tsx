@@ -9,7 +9,7 @@ import { HOME_CHIPS } from '../data/visuals'
 import { ContactSection, FaqSection } from '../components/Sections'
 import { CheckIcon, LinkedInIcon, VerifiedIcon, XIcon } from '../components/icons'
 import { Brand, Btn, Label, SplitText } from '../components/ui'
-import { ADD_RESULT, caseStudies, faqs, founders, gains, homeFaqIds, painPoints, services } from '../data/site'
+import { caseStudies, faqs, founders, gains, homeFaqIds, painPoints, services } from '../data/site'
 import { homeMeta } from '../data/seo'
 import { useSeo } from '../hooks/use-seo'
 
@@ -138,8 +138,7 @@ export default function Home() {
                 <Link className="rs-card" to={`/case-studies#cs-${s.id}`}>
                   <span className="rs-meta">{s.industry}</span>
                   <b className="rs-client">{s.client}</b>
-                  {/* the result when it is confirmed, otherwise the services delivered */}
-                  <span className="rs-text">{s.outcome !== ADD_RESULT ? s.outcome : s.services.join(' · ')}</span>
+                  <span className="rs-text">{s.outcome}</span>
                   <span className="rs-more">Read the case study <span aria-hidden="true">→</span></span>
                 </Link>
               </li>
