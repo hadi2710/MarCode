@@ -5,7 +5,7 @@ import { Brand, Btn } from './ui'
 const NAV = [
   { href: '#solutions', label: 'Services' },
   { href: '#process', label: 'How we work' },
-  { href: '#team', label: 'Founders' },
+  { href: '#team', label: 'Team' },
   { href: '#faq', label: 'FAQ' },
   { href: '/case-studies', label: 'Case studies' },
 ]

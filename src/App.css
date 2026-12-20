@@ -256,6 +256,8 @@ section.block.tight { padding-top: 0; }
 @media (max-width: 767px) { #team, .stats { margin-left: .25rem; margin-right: .25rem; } }
 .founder-grid { display: grid; gap: 1.25rem; margin: 3.5rem auto 0; max-width: 56rem; }
 @media (min-width: 700px) { .founder-grid { grid-template-columns: repeat(2, 1fr); gap: 2rem; } }
+@media (min-width: 700px) and (max-width: 999px) { .founder:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 1rem); } }
+@media (min-width: 1000px) { .founder-grid { grid-template-columns: repeat(3, 1fr); max-width: 78rem; } }
 .founder { display: flex; flex-direction: column; }
 .founder .photo { position: relative; aspect-ratio: 4 / 5; border-radius: 1.25rem; background: #161616; display: grid; place-items: center; overflow: hidden; }
 .founder .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
@@ -268,6 +270,7 @@ section.block.tight { padding-top: 0; }
 .founder .who strong { display: flex; align-items: center; gap: .4rem; font-family: var(--display); font-size: 1.15rem; font-weight: 600; }
 .founder .who span { font-size: .92rem; color: #9a9a9a; }
 .founder .verified { width: 1.1rem; height: 1.1rem; flex-shrink: 0; color: #1f8ff0; }
+.founder .links { display: flex; flex-shrink: 0; gap: .15rem; }
 .founder .li { flex-shrink: 0; display: grid; place-items: center; padding: .25rem; color: #7a7a7a; transition: color .25s, transform .25s var(--ease); }
 .founder .li svg { width: 1.35rem; height: 1.35rem; }
 .founder .li:hover, .founder .li:focus-visible { color: #fff; transform: translateY(-2px); }

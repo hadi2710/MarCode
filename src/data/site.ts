@@ -89,6 +89,8 @@ export type Founder = {
   initials: string
   /** Optional: the LinkedIn icon is hidden when this is missing */
   linkedin?: string
+  /** Optional: the GitHub icon is hidden when this is missing */
+  github?: string
   quote: string
   /** Path under public/, e.g. '/assets/name.jpeg' */
   photo?: string
@@ -116,6 +118,17 @@ export const founders: Founder[] = [
     photoFocus: '50% 0%',
     quote:
       'Real growth begins where ambition meets execution. At MarCode Growth, we turn bold ideas into intelligent strategies, meaningful opportunities and businesses built to move forward.',
+  },
+  {
+    name: 'Hadi Zahir',
+    role: 'Chief Technology Officer',
+    initials: 'HZ',
+    linkedin: 'https://www.linkedin.com/in/hadi-zahir-44a3a1289/',
+    github: 'https://github.com/hadi2710',
+    photo: '/assets/hadi-zahir.webp',
+    photoFocus: '50% 0%',
+    quote:
+      'Every agent, automation and website we ship runs on systems built to be reliable, secure and simple to use. My job is to make sure the technology behind your growth just works.',
   },
 ]
 

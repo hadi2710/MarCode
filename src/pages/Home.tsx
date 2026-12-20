@@ -7,7 +7,7 @@ import { HeroChips, ProcessSection, ServiceCard, Ticker } from '../components/bl
 import { FlowSection } from '../components/FlowSection'
 import { HOME_CHIPS } from '../data/visuals'
 import { ContactSection, FaqSection } from '../components/Sections'
-import { CheckIcon, LinkedInIcon, VerifiedIcon, XIcon } from '../components/icons'
+import { CheckIcon, GitHubIcon, LinkedInIcon, VerifiedIcon, XIcon } from '../components/icons'
 import { Brand, Btn, Label, SplitText } from '../components/ui'
 import { caseStudies, faqs, founders, gains, homeFaqIds, painPoints, services } from '../data/site'
 import { homeMeta } from '../data/seo'
@@ -153,7 +153,7 @@ export default function Home() {
       <section className="block" id="team" aria-labelledby="team-title">
         <div className="container">
           <div className="section-head center">
-            <Label>Meet the founders</Label>
+            <Label>Meet the team</Label>
             <SplitText id="team-title" text="The people *behind your agents.*" />
           </div>
           <div className="founder-grid">
@@ -164,7 +164,7 @@ export default function Home() {
                     ? <img
                         src={f.photo}
                         srcSet={`${f.photo.replace(/\.webp$/, '-440.webp')} 440w, ${f.photo} 880w`}
-                        sizes="(min-width: 700px) 27rem, 92vw"
+                        sizes="(min-width: 1000px) 25rem, (min-width: 700px) 27rem, 92vw"
                         style={f.photoFocus ? { objectPosition: f.photoFocus } : undefined}
                         alt={`${f.name}, ${f.role} of MarCode Growth`}
                         width={880}
@@ -181,7 +181,12 @@ export default function Home() {
                       <strong>{f.name}<VerifiedIcon className="verified" /><span className="sr-only">(verified)</span></strong>
                       <span>{f.role}</span>
                     </p>
-                    {f.linkedin && <a className="li" href={f.linkedin} target="_blank" rel="noopener" aria-label={`${f.name} on LinkedIn`}><LinkedInIcon /></a>}
+                    {(f.linkedin || f.github) && (
+                      <span className="links">
+                        {f.linkedin && <a className="li" href={f.linkedin} target="_blank" rel="noopener" aria-label={`${f.name} on LinkedIn`}><LinkedInIcon /></a>}
+                        {f.github && <a className="li" href={f.github} target="_blank" rel="noopener" aria-label={`${f.name} on GitHub`}><GitHubIcon /></a>}
+                      </span>
+                    )}
                   </div>
                 </div>
               </article>
