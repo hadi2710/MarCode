@@ -16,8 +16,12 @@ export const LEGAL = {
   address: '',
   /** Where the website is hosted, e.g. "Vercel", "Netlify", "Cloudflare Pages". Empty: "our hosting provider" */
   host: '',
-  /** Date this policy was last changed; update it whenever the wording changes */
+  /** Date the privacy policy was last changed; update it whenever the wording changes */
   updated: '20 December 2026',
+  /** Date the terms of use were last changed */
+  termsUpdated: '20 December 2026',
+  /** Whose law governs the terms, e.g. "England and Wales" or "Pakistan". Empty: that section is left out */
+  jurisdiction: '',
 }
 
 export type Service = {

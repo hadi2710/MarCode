@@ -75,7 +75,7 @@ export default function Privacy() {
                 clicked, so we can improve it. We don’t use this to identify you.
               </p>
               <ul>
-                {GA && <li>Google Analytics, run by Google, which sets cookies to tell visits apart. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses this data</a>.</li>}
+                {GA && <li>Google Analytics, run by Google, which sets cookies to tell visits apart. It only loads if you accept cookies in the banner, and we remember your choice in your browser’s local storage. You can change it any time with “Cookie settings” at the bottom of every page. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses this data</a>.</li>}
                 {PLAUSIBLE && <li>Plausible Analytics, which doesn’t use cookies or collect personal data. See <a href="https://plausible.io/data-policy" target="_blank" rel="noopener">Plausible’s data policy</a>.</li>}
               </ul>
             </>
