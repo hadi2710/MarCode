@@ -3,6 +3,10 @@
     "accesslint": {
       "command": "npx",
       "args": ["-y", "@accesslint/mcp@latest"]
+    },
+    "motion": {
+      "type": "http",
+      "url": "https://mcp.motion.dev"
     }
   }
 }

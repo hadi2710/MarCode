@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useLocation } from 'react-router'
 import { Brand, Btn } from './ui'
 
@@ -98,11 +100,23 @@ export default function Header() {
               <Btn variant="accent" small href="#contact" data-book="header">Book a call</Btn>
             </div>
           </div>
-          <nav id="mobile-menu" className="mobile-menu" aria-label="Main" hidden={!menuOpen}>
-            {NAV.map((n) => (
-              <a key={n.href} href={navHref(n.href, isHome)} onClick={() => setMenuOpen(false)}>{n.label}</a>
-            ))}
-          </nav>
+          <AnimatePresence>
+            {menuOpen && (
+              <m.nav
+                key="mobile-menu"
+                id="mobile-menu"
+                className="mobile-menu"
+                aria-label="Main"
+                initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.98, transition: { duration: 0.15, ease: 'easeIn' } }}
+              >
+                {NAV.map((n) => (
+                  <a key={n.href} href={navHref(n.href, isHome)} onClick={() => setMenuOpen(false)}>{n.label}</a>
+                ))}
+              </m.nav>
+            )}
+          </AnimatePresence>
         </div>
       </header>
     </>

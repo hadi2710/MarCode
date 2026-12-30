@@ -87,7 +87,7 @@ export function usePageMotion() {
     const pauser = new IntersectionObserver((entries) => {
       entries.forEach((en) => en.target.classList.toggle('paused', !en.isIntersecting))
     })
-    document.querySelectorAll('.hero, .cta-box').forEach((el) => pauser.observe(el))
+    document.querySelectorAll('.hero, .cta-box, .chat').forEach((el) => pauser.observe(el))
     cleanups.push(() => pauser.disconnect())
 
     // Product mock-ups loop only while on screen
