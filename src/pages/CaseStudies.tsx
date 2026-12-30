@@ -1,5 +1,5 @@
 import { Btn, Label } from '../components/ui'
-import { caseStudiesMeta } from '../data/seo'
+import { caseStudiesMeta, WORK_SIZES, workSrcSet } from '../data/seo'
 import { caseStudies, type CaseStudy } from '../data/site'
 import { useSeo } from '../hooks/use-seo'
 
@@ -8,11 +8,20 @@ const host = (url: string) => new URL(url).hostname.replace(/^www\./, '')
 function Study({ s, i }: { s: CaseStudy; i: number }) {
   return (
     <article className="cs-item" aria-labelledby={`cs-${s.id}`}>
-      <figure className="cs-shot">
+      <figure className="cs-shot" data-anim="up">
         {s.image ? (
           <>
             <div className="cs-browser" aria-hidden="true"><span /><span /><span />{s.url && <em>{host(s.url)}</em>}</div>
-            <img src={s.image} alt={s.imageAlt ?? ''} width={1470} height={801} loading={i === 0 ? 'eager' : 'lazy'} />
+            <img
+              src={s.image}
+              srcSet={workSrcSet(s.image)}
+              sizes={WORK_SIZES}
+              alt={s.imageAlt ?? ''}
+              width={1470}
+              height={801}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchPriority={i === 0 ? 'high' : undefined}
+            />
           </>
         ) : (
           <div className="cs-shot-empty">
@@ -21,7 +30,7 @@ function Study({ s, i }: { s: CaseStudy; i: number }) {
           </div>
         )}
       </figure>
-      <div className="cs-body">
+      <div className="cs-body" data-anim="up">
         <p className="cs-meta">{s.industry} · {s.period}</p>
         <h2 id={`cs-${s.id}`}>{s.client}</h2>
         <ul className="cs-tags" aria-label="Services">
@@ -57,7 +66,7 @@ export default function CaseStudies() {
         <div className="cs-grid">
           {caseStudies.map((s, i) => <Study key={s.id} s={s} i={i} />)}
         </div>
-        <div className="cs-cta">
+        <div className="cs-cta" data-anim="up">
           <h2>Want results like these for your business?</h2>
           <Btn variant="accent" href="/#contact" data-book="case-studies">Book a free strategy call</Btn>
         </div>

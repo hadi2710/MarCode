@@ -2,6 +2,9 @@
 
 Items left open after converting the site to the "hadi code.html" design.
 
+## Domain
+- [ ] Point `marcodegrowth.com` at the Vercel project. Canonical links, the sitemap and share images all use that address, so link previews stay broken until it works.
+
 ## Links
 - [ ] **Company LinkedIn URL**: the footer icon is hidden until the real URL is known. Re-enable it in `src/components/Footer.tsx` (see the comment there).
 

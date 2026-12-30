@@ -11,6 +11,7 @@ export default function ThankYou() {
     <section className="block page-simple thanks" aria-labelledby="ty-title">
       <div className="container">
         <div className="section-head">
+          <svg className="ty-tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" /><path d="M20 33.5 28.5 42 45 24" /></svg>
           <Label>Call booked</Label>
           <h1 id="ty-title" className="split">Thank you, <span className="acc">you’re booked in.</span></h1>
           <p>Calendly has emailed you a confirmation with the date, time and video call link. Add it to your calendar so it doesn’t slip.</p>

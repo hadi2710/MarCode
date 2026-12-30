@@ -42,7 +42,11 @@ header .brand .mark img { animation: markFloat 3.2s ease-in-out infinite; }
 .nav { display: none; }
 @media (min-width: 980px) { .nav { display: flex; gap: .15rem; } }
 .nav-link { position: relative; padding: .6rem .95rem; border-radius: 999px; font-size: .93rem; font-weight: 500; color: var(--muted-foreground); transition: color .25s, background .25s; }
-.nav-link:hover, .nav-link:focus-visible { color: var(--foreground); background: var(--surface-in); }
+.nav-link.lit, .nav-link:hover, .nav-link:focus-visible { color: var(--foreground); }
+.nav { position: relative; }
+.nav-glide { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: var(--surface-in); opacity: 0; pointer-events: none;
+  transition: transform .45s var(--ease), width .45s var(--ease), opacity .25s; }
+.nav-glide.on { opacity: 1; }
 header .btn { white-space: nowrap; flex-shrink: 0; }
 /* Mobile menu (below 980px, where the inline nav is hidden) */
 .header-end { display: flex; align-items: center; gap: .4rem; }
@@ -214,6 +218,12 @@ section.block.tight { padding-top: 0; }
 .pros li b { color: #fff; }
 .pros li span.t { color: #a3a3a3; }
 
+/* the marks pop in down the list once the card arrives; the ticks draw themselves */
+.js .col li .ic { scale: 0; transition: scale .55s var(--ease-out-back) var(--d, 0s); }
+.js .col.in li .ic { scale: 1; }
+.js .pros .ic path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .45s ease-out calc(var(--d, 0s) + .2s); }
+.js .pros.in .ic path { stroke-dashoffset: 0; }
+
 /* ---------- Page rhythm (white / black) ----------
    Hero, What we build, Sound familiar  -> white
    Numbers + Founders                   -> one black panel with big rounded top corners
@@ -321,7 +331,17 @@ section.block.tight { padding-top: 0; }
 .book-embed { position: relative; min-width: 0; border-radius: 1.25rem; overflow: hidden; transition: height .3s var(--ease); }
 .book-embed iframe { display: block; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .3s; }
 .book-embed iframe.ready { opacity: 1; }
-.book-loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: .95rem; color: var(--muted-foreground); }
+.book.is-embed { animation: bookIn .6s cubic-bezier(.16,1,.3,1); }
+@keyframes bookIn { from { opacity: 0; translate: 0 18px; scale: .98; } }
+/* calendar-shaped placeholder that hands over to the real one */
+.book-skel { position: absolute; inset: 0; padding: 1.5rem clamp(1rem, 5vw, 2.5rem); transition: opacity .4s ease, visibility 0s .4s; }
+.book-skel.done { opacity: 0; visibility: hidden; }
+.book-skel-note { min-height: 3rem; font-size: .95rem; text-align: center; color: var(--muted-foreground); }
+.book-skel-note a { color: var(--logo-deep); text-decoration: underline; text-underline-offset: 2px; }
+.book-skel-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(.4rem, 1.6vw, .9rem); max-width: 24rem; margin: 1rem auto 0; }
+.book-skel-days span { aspect-ratio: 1; border-radius: 50%; background: var(--surface-in); animation: skelPulse 1.6s ease-in-out calc(var(--i) * .07s) infinite; }
+.book-skel.done span { animation: none; }
+@keyframes skelPulse { 50% { opacity: .4; } }
 @media (max-width: 767px) { .cta, footer { margin-left: .25rem; margin-right: .25rem; } .cta { margin-top: 4.5rem; } }
 
 /* ---------- Footer: compact single row; the right side leaves room for the chat bubble ---------- */
@@ -335,12 +355,13 @@ footer .brand-text .tag { font-size: .76rem; }
 .footer-li { display: grid; place-items: center; padding: .2rem; color: #8a8a8a; transition: color .25s, transform .25s var(--ease); }
 .footer-li svg { width: 1.25rem; height: 1.25rem; }
 .footer-li:hover, .footer-li:focus-visible { color: #fff; transform: translateY(-2px); }
-.footer-link { font-size: .85rem; color: #b8b8b8; text-decoration: underline; text-decoration-color: rgba(255,255,255,.3); text-underline-offset: 3px; transition: color .2s; }
+.footer-link { display: inline-block; padding: .3rem 0; font-size: .85rem; color: #b8b8b8; text-decoration: underline; text-decoration-color: rgba(255,255,255,.3); text-underline-offset: 3px; transition: color .2s; }
 .footer-link:hover, .footer-link:focus-visible { color: #fff; }
 .footer-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
-button.footer-link { background: none; border: 0; padding: 0; font: inherit; font-size: .85rem; cursor: pointer; }
+button.footer-link { background: none; border: 0; padding: .3rem 0; font: inherit; font-size: .85rem; cursor: pointer; }
 @media (max-width: 767px) {
-  .footer-links { grid-column: 2; grid-row: 1; justify-self: end; gap: .3rem .8rem; justify-content: flex-end; }
+  /* left-aligned under the logo: the chat button floats over the bottom-right corner */
+  .footer-links { grid-column: 1 / -1; grid-row: 2; gap: .3rem 1.1rem; }
   .footer-link, button.footer-link { font-size: .8rem; }
   .footer-inner { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .6rem 1rem; }
   .footer-end { display: contents; }
@@ -375,6 +396,11 @@ button.footer-link { background: none; border: 0; padding: 0; font: inherit; fon
 .ty-note { margin-top: 1.5rem; color: #3a4252; max-width: 46rem; }
 .ty-note a { color: var(--logo-deep); text-decoration: underline; text-underline-offset: 2px; }
 .thanks .hero-actions { margin-top: 2rem; }
+
+.ty-tick { display: block; width: 4rem; height: 4rem; margin-bottom: 1.5rem; fill: none; stroke: var(--ok); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ty-tick circle { stroke-dasharray: 183; animation: tyDraw .9s cubic-bezier(.65,0,.35,1) .15s both; --len: 183; transform: rotate(-90deg); transform-origin: center; }
+.ty-tick path { stroke-dasharray: 37; animation: tyDraw .45s cubic-bezier(.16,1,.3,1) .9s both; --len: 37; }
+@keyframes tyDraw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
 
 /* ---------- Cookie banner (only when Google Analytics is configured) ---------- */
 .cookie { position: fixed; z-index: 80; left: calc(1rem + env(safe-area-inset-left, 0px)); bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); width: min(24rem, calc(100vw - 2rem)); padding: 1.1rem 1.2rem; border-radius: 1rem; background: var(--background); border: 1px solid var(--border); box-shadow: 0 24px 50px -20px rgba(11,18,32,.45); font-size: .9rem; line-height: 1.5; }
@@ -516,7 +542,7 @@ button.footer-link { background: none; border: 0; padding: 0; font: inherit; fon
 .chip.c5 { left: 9%; bottom: 13%; rotate: -3deg; animation-delay: -2s; }
 .chip.c6 { right: 10%; bottom: 15%; rotate: 6deg; animation-delay: -3.5s; }
 @keyframes chipFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
-@media (max-width: 1180px) { .chip.c3, .chip.c4 { display: none; } }
+@media (max-width: 1180px) { .chip.c3, .chip.c4, .chip.c5, .chip.c6 { display: none; } }
 @media (max-width: 900px) { .hero-chips { display: none; } }
 
 /* ---------- Panels that slide up over the sticky hero ---------- */
@@ -555,7 +581,7 @@ button.footer-link { background: none; border: 0; padding: 0; font: inherit; fon
 .step-card.s1 { background: var(--logo-blue); color: #fff; z-index: 1; }
 .step-card.s2 { background: var(--logo-light); color: var(--ink); z-index: 2; }
 .step-card.s3 { background: var(--ink); color: #fff; z-index: 3; }
-.step-num { font-size: .95rem; font-variant-numeric: tabular-nums; opacity: .75; }
+.step-num { font-size: .95rem; font-variant-numeric: tabular-nums; }
 .step-icon { display: grid; place-items: center; width: 7.5rem; height: 7.5rem; margin: 1.75rem auto 2rem; border-radius: 50%; background: rgba(255,255,255,.14); transition: transform .7s var(--ease-out-back); }
 .step-card.s2 .step-icon { background: rgba(255,255,255,.6); }
 .step-icon svg { width: 3.5rem; height: 3.5rem; }
@@ -577,6 +603,9 @@ button.footer-link { background: none; border: 0; padding: 0; font: inherit; fon
 /* ---------- Scroll reveal ----------
    One entrance site-wide (use-page-motion.ts): fade in and rise via the `translate`
    property, so it never fights hover effects that use `transform`. */
+/* headings: words wait below their own mask (clip-path, so the line layout never changes) */
+.split .w, .split .wi { display: inline-block; }
+.split.masked .w { clip-path: inset(-.12em -.25em -.18em); }
 /* Pause decorative animations when off-screen */
 .paused, .paused * { animation-play-state: paused !important; }
 
@@ -604,6 +633,8 @@ button.footer-link { background: none; border: 0; padding: 0; font: inherit; fon
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .stats-grid > div::before { transform: none !important; }
+  .js .col li .ic { scale: 1; }
+  .js .pros .ic path { stroke-dashoffset: 0; }
   .chat .booked svg path { stroke-dashoffset: 0; }
 }
 
@@ -619,7 +650,9 @@ button.footer-link { background: none; border: 0; padding: 0; font: inherit; fon
 }
 .sv-card { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; height: 100%; padding: clamp(1.75rem, 3vw, 2.5rem);
   border-radius: 1.75rem; background: var(--paper); border: 1px solid var(--border); color: var(--foreground);
-  box-shadow: 0 30px 60px -48px rgba(11,18,32,.45); transition: transform .6s var(--ease-out-back), box-shadow .5s, border-color .4s; }
+  box-shadow: 0 30px 60px -48px rgba(11,18,32,.45); transition: transform .6s var(--ease-out-back), box-shadow .5s, border-color .4s, scale .2s var(--ease); }
+.sv, .rs-grid li { perspective: 1100px; }
+.sv-card:active, .rs-card:active { scale: .985; }
 .sv-top { display: flex; align-items: center; justify-content: space-between; }
 .sv-icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 1.1rem; background: var(--surface-in); color: var(--logo-blue);
   transition: background .4s, color .4s, transform .6s var(--ease-out-back); }
@@ -742,6 +775,9 @@ button.footer-link { background: none; border: 0; padding: 0; font: inherit; fon
 .fstep.cur .fstep-ic { background: var(--logo-blue); color: #fff; box-shadow: 0 0 0 6px rgba(21,116,212,.12); }
 .fstep.cur .fstep-text b { color: var(--foreground); }
 .fstep.cur .fstep-text span { opacity: 1; }
+/* desktop: each step is clickable (buttons added in scroll-motion.ts) */
+.fstep-hit { position: absolute; inset: 0; border: 0; border-radius: .8rem; background: none; cursor: pointer; }
+@media (hover: hover) { .fstep:has(.fstep-hit:hover) .fstep-text b { color: var(--foreground); } .fstep:has(.fstep-hit:hover) .fstep-ic { color: var(--logo-blue); } .fstep.cur:has(.fstep-hit:hover) .fstep-ic { color: #fff; } }
 
 /* the scene */
 .flow-scene { position: relative; display: grid; gap: .75rem; padding: .75rem; border: 1px solid var(--border); border-radius: 1.75rem;
@@ -780,7 +816,7 @@ button.footer-link { background: none; border: 0; padding: 0; font: inherit; fon
 .fs-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes fsDot { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-3px); opacity: 1; } }
 .fs-slots { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
-.fs-slot { padding: .28rem .6rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.14); font-size: .72rem; font-weight: 600; white-space: nowrap; }
+.fs-slot { padding: .28rem .6rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.4); font-size: .72rem; font-weight: 600; white-space: nowrap; }
 .fs-slot.pick { background: #fff; color: var(--logo-blue); border-color: #fff; }
 
 /* calendar */
@@ -794,7 +830,7 @@ button.footer-link { background: none; border: 0; padding: 0; font: inherit; fon
 .fs-event, .fs-ring { top: calc(.75rem + var(--row) + 3px); }
 .fs-event { background: #e8f1fb; box-shadow: inset 3px 0 0 var(--logo-blue); color: var(--foreground); }
 .fs-event b { font-size: .72rem; }
-.fs-event small { display: inline-flex; align-items: center; gap: .2rem; font-size: .64rem; font-weight: 600; color: var(--logo-blue); }
+.fs-event small { display: inline-flex; align-items: center; gap: .2rem; font-size: .64rem; font-weight: 600; color: var(--logo-deep); }
 .fs-event small svg { width: .7rem; height: .7rem; }
 .fs-ring { margin: -3px; box-sizing: content-box; padding: 0; border: 2px solid var(--logo-blue); opacity: 0; pointer-events: none; }
 
@@ -802,8 +838,8 @@ button.footer-link { background: none; border: 0; padding: 0; font: inherit; fon
 .fs-status { margin-left: auto; display: grid; }
 .st { grid-area: 1 / 1; justify-self: end; padding: .15rem .5rem; border-radius: 999px; font-size: .64rem; font-weight: 600; }
 .st1 { background: var(--surface-in); color: var(--muted-foreground); opacity: 0; }
-.st2 { background: rgba(21,116,212,.1); color: var(--logo-blue); opacity: 0; }
-.st3 { background: rgba(34,164,93,.12); color: #17824a; }
+.st2 { background: rgba(21,116,212,.1); color: var(--logo-deep); opacity: 0; }
+.st3 { background: rgba(34,164,93,.12); color: #11753f; }
 .fs-fields { display: grid; gap: .5rem; padding: .65rem .85rem .8rem; }
 .fs-field { display: grid; grid-template-columns: 4.4rem 1fr; align-items: center; min-height: 1.25rem; font-size: .74rem; }
 .fs-field dt { color: var(--muted-foreground); }
@@ -946,7 +982,7 @@ button.footer-link { background: none; border: 0; padding: 0; font: inherit; fon
 .rs-grid { list-style: none; display: grid; gap: 1rem; margin-top: clamp(2.5rem, 5vw, 3.5rem); }
 @media (min-width: 768px) { .rs-grid { grid-template-columns: repeat(3, 1fr); } }
 .rs-grid li { display: flex; }
-.rs-card { display: flex; flex-direction: column; gap: .6rem; width: 100%; padding: clamp(1.5rem, 3vw, 2rem); border-radius: 1.5rem; background: var(--card); border: 1px solid var(--border); color: inherit; text-decoration: none; transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease); }
+.rs-card { display: flex; flex-direction: column; gap: .6rem; width: 100%; padding: clamp(1.5rem, 3vw, 2rem); border-radius: 1.5rem; background: var(--card); border: 1px solid var(--border); color: inherit; text-decoration: none; transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease), scale .2s var(--ease); }
 .rs-card:hover { transform: translateY(-4px); border-color: var(--logo-blue); box-shadow: 0 30px 60px -40px rgba(11,18,32,.45); }
 .rs-card:focus-visible { outline: 2px solid var(--logo-blue); outline-offset: 3px; }
 .rs-meta { font-size: .85rem; font-weight: 500; color: var(--muted-foreground); }
