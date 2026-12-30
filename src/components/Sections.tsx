@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { AnimatePresence, useReducedMotion } from 'motion/react'
+import * as m from 'motion/react-m'
 import { CALENDLY_URL, EMAIL, type Faq } from '../data/site'
 import { calendlyUrl, isCalendlyEvent, onBookingRequest, requestBooking, type BookingRequest } from '../lib/booking'
 import { CalendarIcon, CheckIcon, ClockIcon, Mark, VideoIcon } from './icons'
@@ -15,15 +17,46 @@ export function FaqSection({ faqs, title, label = 'FAQ', id = 'faq' }: { faqs: F
           <Btn variant="outline" href="#contact" data-anim="up">Ask a question</Btn>
         </div>
         <div className="faq">
-          {faqs.map((faq, i) => (
-            <details key={faq.id} data-anim="up" style={{ '--d': `${(i * 0.06).toFixed(2)}s` } as CSSProperties}>
-              <summary>{faq.question}</summary>
-              <p>{faq.answer}</p>
-            </details>
-          ))}
+          {faqs.map((faq, i) => <FaqItem key={faq.id} faq={faq} i={i} />)}
         </div>
       </div>
     </section>
+  )
+}
+
+/** A native <details> whose answer slides open and shut; `open` stays on the element until the answer has closed. */
+function FaqItem({ faq, i }: { faq: Faq; i: number }) {
+  const [open, setOpen] = useState(false)
+  const [rendered, setRendered] = useState(false)
+  const reduce = useReducedMotion()
+  const toggle = (e: MouseEvent) => {
+    e.preventDefault()
+    if (open) setOpen(false)
+    else { setRendered(true); setOpen(true) }
+  }
+  return (
+    <details
+      data-anim="up"
+      open={rendered}
+      className={open ? 'is-open' : undefined}
+      style={{ '--d': `${(i * 0.06).toFixed(2)}s` } as CSSProperties}
+    >
+      <summary onClick={toggle}>{faq.question}</summary>
+      <AnimatePresence initial={false} onExitComplete={() => setRendered(false)}>
+        {open && (
+          <m.div
+            key="answer"
+            style={{ overflow: 'hidden' }}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={reduce ? { duration: 0 } : { type: 'spring', bounce: 0, visualDuration: 0.35 }}
+          >
+            <p>{faq.answer}</p>
+          </m.div>
+        )}
+      </AnimatePresence>
+    </details>
   )
 }
 

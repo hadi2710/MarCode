@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useLocation } from 'react-router'
 import { ChatIcon, CloseIcon, Mark } from './icons'
 import { Btn } from './ui'
@@ -232,6 +234,7 @@ export default function ChatBot() {
           <button className="x" type="button" aria-label="Close chat" onClick={closeBot}><CloseIcon /></button>
         </div>
         <div className="bot-log" ref={logRef} role="log" aria-live="polite" aria-relevant="additions" data-lenis-prevent="">
+          <AnimatePresence initial={false}>
           {items.map((it) => {
             switch (it.kind) {
               case 'bot': return (
@@ -250,12 +253,20 @@ export default function ChatBot() {
                 </div>
               )
               case 'qr': return (
-                <div key={it.key} className="bot-qr" role="group" aria-label="Reply options">
+                // after a pick, the unused options fold away instead of vanishing
+                <m.div
+                  key={it.key}
+                  className="bot-qr"
+                  role="group"
+                  aria-label="Reply options"
+                  exit={{ height: 0, opacity: 0, marginTop: -9.6, overflow: 'hidden', transition: { duration: 0.2, ease: 'easeIn' } }}
+                >
                   {it.opts.map((o) => <button key={o[0]} type="button" onClick={() => choose(o)}>{o[0]}</button>)}
-                </div>
+                </m.div>
               )
             }
           })}
+          </AnimatePresence>
         </div>
         <p className="bot-note" id="bot-note">Pick an option above. For anything detailed, book a call.</p>
       </section>

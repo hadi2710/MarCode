@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
 import { getConsent, needsConsent, onConsentReset, setConsent, type Consent } from '../lib/analytics'
 
 /**
@@ -18,19 +20,31 @@ export default function CookieBanner() {
     if (open && reopened.current) { reopened.current = false; ref.current?.focus() }
   }, [open])
 
-  if (!open) return null
   const choose = (v: Consent) => { setConsent(v); setOpen(false) }
   return (
-    <section className="cookie" ref={ref} tabIndex={-1} aria-labelledby="cookie-title">
-      <h2 id="cookie-title" className="cookie-title">Cookies</h2>
-      <p>
-        We’d like to use Google Analytics cookies to see how the site is used and improve it. They’re off unless you
-        accept. <Link to="/privacy">Privacy policy</Link>
-      </p>
-      <div className="cookie-actions">
-        <button type="button" className="btn btn-outline btn-sm" onClick={() => choose('denied')}>Decline</button>
-        <button type="button" className="btn btn-outline btn-sm" onClick={() => choose('granted')}>Accept</button>
-      </div>
-    </section>
+    <AnimatePresence>
+      {open && (
+        <m.section
+          key="cookie"
+          className="cookie"
+          ref={ref}
+          tabIndex={-1}
+          aria-labelledby="cookie-title"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 16, transition: { duration: 0.2, ease: 'easeIn' } }}
+        >
+          <h2 id="cookie-title" className="cookie-title">Cookies</h2>
+          <p>
+            We’d like to use Google Analytics cookies to see how the site is used and improve it. They’re off unless you
+            accept. <Link to="/privacy">Privacy policy</Link>
+          </p>
+          <div className="cookie-actions">
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => choose('denied')}>Decline</button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => choose('granted')}>Accept</button>
+          </div>
+        </m.section>
+      )}
+    </AnimatePresence>
   )
 }

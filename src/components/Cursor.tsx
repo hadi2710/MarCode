@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { canHover, prefersReducedMotion } from '../lib/motion'
+import { canHover, prefersReducedMotion, springLoop } from '../lib/motion'
 
 /**
  * Blend-mode cursor dot (mouse devices only). Grows over cards, shrinks over
@@ -17,20 +17,16 @@ export default function Cursor() {
     const root = document.documentElement
     root.classList.add('has-cursor')
 
-    let mx = -100, my = -100, cx = -100, cy = -100, raf = 0
-    // eases toward the pointer, and stops the frame loop once it has caught up (no idle CPU use)
-    const follow = () => {
-      cx += (mx - cx) * 0.18
-      cy += (my - cy) * 0.18
-      if (Math.abs(mx - cx) < 0.1 && Math.abs(my - cy) < 0.1) { cx = mx; cy = my; raf = 0 }
-      else raf = requestAnimationFrame(follow)
-      cur.style.transform = `translate3d(${cx}px,${cy}px,0)`
-    }
-
+    // follows the pointer on a quick spring, and stops once it has caught up (no idle CPU use)
+    const follow = springLoop(2, ([x, y]) => {
+      cur.style.transform = `translate3d(${x}px,${y}px,0)`
+    }, { stiffness: 900, damping: 60, mass: 0.6 })
+    let placed = false
     const onMove = (e: MouseEvent) => {
-      mx = e.clientX; my = e.clientY
+      // the first move places the dot under the pointer instead of flying in from the corner
+      if (placed) follow.set([e.clientX, e.clientY])
+      else { placed = true; follow.jump([e.clientX, e.clientY]) }
       cur.classList.remove('hide')
-      if (!raf) raf = requestAnimationFrame(follow)
     }
     const onOver = (e: MouseEvent) => {
       const t = e.target as Element
@@ -51,7 +47,7 @@ export default function Cursor() {
     window.addEventListener('mousedown', onDown)
     window.addEventListener('mouseup', onUp)
     return () => {
-      cancelAnimationFrame(raf)
+      follow.stop()
       root.classList.remove('has-cursor')
       window.removeEventListener('mousemove', onMove)
       document.removeEventListener('mouseover', onOver)

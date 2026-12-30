@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, type AnchorHTMLAttributes, type ElementType } from 'react'
 import { Link } from 'react-router'
 import { ArrowIcon, Mark } from './icons'
-import { canHover, easeLoop, prefersReducedMotion } from '../lib/motion'
+import { canHover, prefersReducedMotion, springLoop } from '../lib/motion'
 
 type BtnProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'> & {
   children: string
@@ -23,11 +23,12 @@ export function Btn({ children, variant = 'primary', small, block, to, className
     const inner = innerRef.current
     if (!el || !inner || block || !canHover() || prefersReducedMotion()) return
     // [x, y] offset of the button; the label moves half as far for a little depth
-    const offset = easeLoop([0, 0], ([x, y]) => {
+    // on a light spring, so the button settles back with a small, natural give
+    const offset = springLoop(2, ([x, y]) => {
       const still = x === 0 && y === 0
       el.style.transform = still ? '' : `translate3d(${x}px,${y}px,0)`
       inner.style.transform = still ? '' : `translate3d(${x / 2}px,${y / 2}px,0)`
-    }, 0.18)
+    })
     const move = (e: MouseEvent) => {
       // measure the resting position: subtract the offset the button already has
       const r = el.getBoundingClientRect()
