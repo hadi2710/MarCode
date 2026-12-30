@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Plugin } from 'vite'
 import { absoluteUrl, homeMeta, notFoundMeta, pages, SITE_NAME, structuredData, type PageMeta } from '../src/data/seo'
@@ -32,6 +32,7 @@ export function renderSeoHead(meta: PageMeta) {
     `<meta name="twitter:title" content="${esc(shareTitle)}" />`,
     `<meta name="twitter:description" content="${esc(meta.description)}" />`,
     `<meta name="twitter:image" content="${image}" />`,
+    ...(meta.preload ? [`<link rel="preload" as="image" href="${meta.preload.src}" imagesrcset="${meta.preload.srcSet}" imagesizes="${esc(meta.preload.sizes)}" fetchpriority="high" />`] : []),
     `<script type="application/ld+json">\n${json}\n</script>`,
     END,
   ].join('\n    ')
@@ -79,6 +80,10 @@ export function seoPages(): Plugin {
       }
       await writeFile(path.join(outDir, '404.html'), withHead(shell, notFoundMeta))
       await writeFile(path.join(outDir, 'sitemap.xml'), sitemap())
+      // Finder's folder files get copied along with public/: keep them off the website
+      for (const f of await readdir(outDir, { recursive: true })) {
+        if (path.basename(f) === '.DS_Store') await rm(path.join(outDir, f))
+      }
     },
   }
 }

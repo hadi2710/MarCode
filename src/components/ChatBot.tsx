@@ -177,6 +177,13 @@ export default function ChatBot() {
     }
   }, [closeBot, root])
 
+  // The teaser says its line and leaves: it must not keep covering the page
+  useEffect(() => {
+    if (!teaser) return
+    const t = window.setTimeout(() => { setTeaser(false); store.set('bot-teaser', '1') }, 9000)
+    return () => clearTimeout(t)
+  }, [teaser])
+
   // Swap the launcher to white while a black area is behind it
   useEffect(() => {
     const dark = document.querySelectorAll('.stats, #team, .cta, footer')

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useLocation } from 'react-router'
@@ -31,8 +31,34 @@ export default function Header() {
   const menuBtnRef = useRef<HTMLButtonElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const glideRef = useRef<HTMLSpanElement>(null)
+  /** The link for the section (or page) being read, and the one under the pointer or keyboard focus */
+  const [section, setSection] = useState('')
+  const [hovered, setHovered] = useState('')
+  const active = isHome ? section : NAV.find((n) => n.href === pathname)?.href ?? ''
+  const lit = hovered || active
   // starts hidden: every page opens on its hero, so the header never flashes in and out on load
   const [overHero, setOverHero] = useState(true)
+
+  // One highlight glides between the links: it follows the pointer, then rests on the current section
+  useLayoutEffect(() => {
+    const glide = glideRef.current
+    if (!glide) return
+    const place = () => {
+      const link = lit ? glide.parentElement?.querySelector<HTMLElement>(`[data-nav="${lit}"]`) : null
+      if (!link) { glide.classList.remove('on'); return }
+      const appearing = !glide.classList.contains('on')
+      // coming from nowhere it fades in on the spot instead of sliding across
+      if (appearing) glide.style.transition = 'opacity .25s'
+      glide.style.transform = `translateX(${link.offsetLeft}px)`
+      glide.style.width = `${link.offsetWidth}px`
+      if (appearing) { void glide.offsetWidth; glide.style.transition = '' }
+      glide.classList.add('on')
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [lit])
 
   // Mobile menu: close on Escape (focus back to the toggle) or on a click outside the header
   useEffect(() => {
@@ -58,6 +84,13 @@ export default function Header() {
       const next = (hero?.nextElementSibling ?? hero) as HTMLElement | null
       const edge = next ? (next === hero ? next.getBoundingClientRect().bottom : next.getBoundingClientRect().top) : 0
       setOverHero(!!hero && edge > window.innerHeight * REVEAL_AT)
+      if (isHome) {
+        const line = window.innerHeight * 0.4
+        setSection(NAV.find((n) => {
+          const r = n.href.startsWith('#') ? document.querySelector(n.href)?.getBoundingClientRect() : null
+          return !!r && r.top <= line && r.bottom > line
+        })?.href ?? '')
+      }
     }
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update) } }
     update()
@@ -67,7 +100,7 @@ export default function Header() {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
-  }, [pathname])
+  }, [pathname, isHome])
 
   const headerClass = [scrolled && 'scrolled', overHero && !menuOpen && 'pre-hero', menuOpen && 'menu-open'].filter(Boolean).join(' ')
 
@@ -78,9 +111,18 @@ export default function Header() {
         <div className="container">
           <div className="header-inner">
             <Brand href={isHome ? '#top' : '/'} />
-            <nav className="nav" aria-label="Main">
+            <nav className="nav" aria-label="Main" onPointerLeave={() => setHovered('')} onBlur={() => setHovered('')}>
+              <span className="nav-glide" ref={glideRef} aria-hidden="true" />
               {NAV.map((n) => (
-                <a key={n.href} href={navHref(n.href, isHome)} className="nav-link">
+                <a
+                  key={n.href}
+                  href={navHref(n.href, isHome)}
+                  className={`nav-link${lit === n.href ? ' lit' : ''}`}
+                  data-nav={n.href}
+                  aria-current={active === n.href ? (n.href.startsWith('/') ? 'page' : 'location') : undefined}
+                  onPointerEnter={() => setHovered(n.href)}
+                  onFocus={() => setHovered(n.href)}
+                >
                   <span data-t={n.label}>{n.label}</span>
                 </a>
               ))}
@@ -97,7 +139,7 @@ export default function Header() {
               >
                 <span className="menu-lines" aria-hidden="true"><span /><span /></span>
               </button>
-              <Btn variant="accent" small href="#contact" data-book="header">Book a call</Btn>
+              <Btn variant="accent" small href={isHome || pathname.startsWith('/services/') ? '#contact' : '/#contact'} data-book="header">Book a call</Btn>
             </div>
           </div>
           <AnimatePresence>

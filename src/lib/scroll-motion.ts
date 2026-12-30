@@ -14,13 +14,20 @@ gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })
 
 /** Everything that enters with the site-wide reveal. Nested matches are skipped (the outer one carries them). */
-const REVEAL = '[data-anim], .services-head > *, .sv'
+const REVEAL = '[data-anim]:not(.split), .services-intro, .sv'
 /** The one entrance used across the site: fade in while rising this far (px). */
 const RISE = 28
+
+let activeLenis: Lenis | null = null
+const scrollToY = (y: number) => {
+  if (activeLenis) activeLenis.scrollTo(y, { duration: 1.2 })
+  else window.scrollTo({ top: y, behavior: 'smooth' })
+}
 
 /** Lenis smooth scrolling, driven by GSAP's ticker so ScrollTrigger stays in sync with it. */
 export function startSmoothScroll() {
   const lenis = new Lenis({ lerp: 0.09, smoothWheel: true })
+  activeLenis = lenis
   lenis.on('scroll', ScrollTrigger.update)
   const tick = (time: number) => lenis.raf(time * 1000)
   gsap.ticker.add(tick)
@@ -33,6 +40,7 @@ export function startSmoothScroll() {
       ScrollTrigger.removeEventListener('refresh', onRefresh)
       gsap.ticker.remove(tick)
       lenis.destroy()
+      if (activeLenis === lenis) activeLenis = null
     },
   }
 }
@@ -57,15 +65,23 @@ function setupScrollMotion() {
   const mm = gsap.matchMedia()
   const vh = window.innerHeight
 
-  // 1. The site-wide reveal. Only the outermost match animates, so nothing moves twice.
+  // 1. Follow one enquiry: the chat, CRM and calendar play out with the scroll.
+  // Set up first: it pins the page, and everything below must be measured with that extra
+  // scroll distance included (otherwise those entrances play before anyone can see them).
+  setupFlow(mm)
+
+  // 2. The site-wide reveal. Only the outermost match animates, so nothing moves twice.
   // It drives the `translate` property (not `transform`) so hover effects keep working,
   // and plays on time (not scrubbed to the scroll), which keeps it smooth.
+  const steps = document.querySelector<HTMLElement>('.steps')
+  const dealt = steps && window.matchMedia('(min-width: 900px)').matches && steps.getBoundingClientRect().top > vh * 0.9
+    ? gsap.utils.toArray<HTMLElement>('.step-card', steps) : []
   const targets = gsap.utils.toArray<HTMLElement>(REVEAL).filter((el) =>
-    !(hero && hero.contains(el)) && !el.parentElement?.closest(REVEAL))
+    !(hero && hero.contains(el)) && !el.parentElement?.closest(REVEAL) && !dealt.includes(el))
   // only things that start below the fold are hidden
   const pending = targets.filter((el) => el.getBoundingClientRect().top > vh * 0.9)
   pending.forEach((el) => { el.style.opacity = '0'; el.style.translate = `0 ${RISE}px` })
-  const settle = (el: HTMLElement) => ['opacity', 'translate', 'will-change'].forEach((p) => el.style.removeProperty(p))
+  const settle = (el: HTMLElement) => ['opacity', 'translate', 'rotate', 'will-change'].forEach((p) => el.style.removeProperty(p))
   ScrollTrigger.batch(pending, {
     start: 'top 90%',
     once: true,
@@ -82,24 +98,104 @@ function setupScrollMotion() {
           },
           onComplete: () => settle(el as HTMLElement),
         })
+        const photo = el.querySelector<HTMLElement>('.photo')
+        if (photo) uncover(photo, Math.min(i, 5) * 0.12)
       })
     },
   })
-  const restore = () => pending.forEach(settle)
 
-  // 2. Follow one enquiry: the chat, CRM and calendar play out with the scroll
-  setupFlow(mm)
+  // 3. Section headings: the words rise out of a mask, one after the other
+  const headings = gsap.utils.toArray<HTMLElement>('.split[data-anim]').filter((el) =>
+    !(hero && hero.contains(el)) && el.getBoundingClientRect().top > vh * 0.9)
+  headings.forEach((h) => {
+    const words = h.querySelectorAll('.wi')
+    h.classList.add('masked')
+    gsap.set(words, { yPercent: 130 })
+    ScrollTrigger.create({
+      trigger: h, start: 'top 88%', once: true,
+      onEnter: () => gsap.to(words, {
+        yPercent: 0, duration: 1, ease: 'expo.out', stagger: { each: 0.055, amount: words.length > 8 ? 0.45 : undefined },
+        onComplete: () => { h.classList.remove('masked'); gsap.set(words, { clearProps: 'all' }) },
+      }),
+    })
+  })
 
-  // 3. Channel strip slides sideways while it crosses the viewport
+  // 4. "How we work": the three cards are dealt from one stack (desktop)
+  if (steps && dealt.length) {
+    const mid = (dealt.length - 1) / 2
+    const place = (el: HTMLElement, i: number, p: number) => {
+      const off = (mid - i) * (1 - p)
+      el.style.translate = `${off * 92}% ${(1 - p) * 70}px`
+      el.style.rotate = `${-off * 7}deg`
+    }
+    dealt.forEach((el, i) => { el.style.opacity = '0'; place(el, i, 0) })
+    ScrollTrigger.create({
+      trigger: steps, start: 'top 78%', once: true,
+      onEnter: () => {
+        const p = { v: 0, o: 0 }
+        dealt.forEach((el) => { el.style.willChange = 'translate, rotate, opacity' })
+        gsap.to(p, { o: 1, duration: 0.35, ease: 'power1.out' })
+        gsap.to(p, {
+          v: 1, duration: 1.3, ease: 'expo.inOut',
+          onUpdate: () => { for (let i = 0; i < dealt.length; i++) { place(dealt[i], i, p.v); dealt[i].style.opacity = String(p.o) } },
+          onComplete: () => dealt.forEach(settle),
+        })
+      },
+    })
+  }
+
+  const restore = () => {
+    ;[...pending, ...dealt].forEach(settle)
+    headings.forEach((h) => h.classList.remove('masked'))
+    document.querySelectorAll<HTMLElement>('.founder .photo').forEach(settlePhoto)
+  }
+
+  // 5. The hero sinks back as the first panel slides over it (where the hero is sticky)
+  const inner = hero?.querySelector('.hero-inner')
+  const panel = document.querySelector('.hero-stack > .panel')
+  if (inner && panel) {
+    mm.add('(min-width: 768px)', () => {
+      gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: panel, start: 'top bottom', end: 'top 15%', scrub: true } })
+        .to(inner, { scale: 0.92, y: -30, opacity: 0.2 }, 0)
+        .to('.hero-chips', { scale: 1.1, opacity: 0 }, 0)
+    })
+  }
+
+  // 6. Channel strip slides sideways while it crosses the viewport, and leans with the scroll speed
   const ticker = document.querySelector('.ticker-track')
   if (ticker) {
     gsap.fromTo(ticker, { xPercent: 0 }, {
       xPercent: -38, ease: 'none',
       scrollTrigger: { trigger: '.ticker', start: 'top bottom', end: 'bottom top', scrub: 0.6 },
     })
+    const lean = gsap.quickTo(ticker, 'skewX', { duration: 0.6, ease: 'power3.out' })
+    const upright = () => lean(0)
+    ScrollTrigger.create({
+      trigger: '.ticker', start: 'top bottom', end: 'bottom top',
+      onUpdate: (self) => lean(gsap.utils.clamp(-7, 7, self.getVelocity() / 260)),
+      onLeave: upright, onLeaveBack: upright,
+    })
+    ScrollTrigger.addEventListener('scrollEnd', upright)
+    return () => { ScrollTrigger.removeEventListener('scrollEnd', upright); restore() }
   }
 
   return restore
+}
+
+/** A founder photo is uncovered from the bottom up while the picture eases back to its size. */
+function uncover(photo: HTMLElement, delay: number) {
+  const img = photo.firstElementChild as HTMLElement | null
+  const p = { v: 0 }
+  const draw = () => {
+    photo.style.clipPath = `inset(${(1 - p.v) * 100}% 0 0 0 round 1.25rem)`
+    if (img) img.style.scale = String(1.18 - 0.18 * p.v)
+  }
+  draw()
+  gsap.to(p, { v: 1, duration: 1.2, delay, ease: 'expo.out', onUpdate: draw, onComplete: () => settlePhoto(photo) })
+}
+function settlePhoto(photo: HTMLElement) {
+  photo.style.removeProperty('clip-path')
+  ;(photo.firstElementChild as HTMLElement | null)?.style.removeProperty('scale')
 }
 
 /**
@@ -143,11 +239,11 @@ function setupFlow(mm: gsap.MatchMedia) {
       defaults: { duration: 0.5, ease: 'power2.out' },
       onUpdate: () => setSteps(tl.progress()),
       scrollTrigger: wide
-        ? { trigger: '.flow-pin', start: 'top top', end: '+=260%', pin: true, anticipatePin: 1, scrub: 0.5, invalidateOnRefresh: true }
+        ? { trigger: '.flow-pin', start: 'top top', end: '+=260%', pin: true, anticipatePin: 1, scrub: 0.5, invalidateOnRefresh: true, refreshPriority: 1 }
         : {
             trigger: '.flow-stage',
             start: () => `top ${Math.round((header?.getBoundingClientRect().bottom ?? 72) + 12)}px`,
-            end: '+=220%', pin: true, anticipatePin: 1, scrub: 0.5, invalidateOnRefresh: true,
+            end: '+=220%', pin: true, anticipatePin: 1, scrub: 0.5, invalidateOnRefresh: true, refreshPriority: 1,
           },
     })
 
@@ -183,7 +279,7 @@ function setupFlow(mm: gsap.MatchMedia) {
     // 4. Call booked (6-8): a slot is picked and drops into the calendar
     say(m4, 6.2)
     tl.fromTo($('.fs-slot.pick'),
-      { backgroundColor: 'rgba(255,255,255,0.14)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.4)', scale: 1 },
+      { backgroundColor: 'rgba(255,255,255,0)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.4)', scale: 1 },
       { backgroundColor: '#ffffff', color: '#1574d4', borderColor: '#ffffff', scale: 1.06, duration: 0.3 }, 6.85)
       .to($('.fs-slot.pick'), { scale: 1, duration: 0.3 }, 7.15)
       .fromTo($('.fs-event'),
@@ -197,6 +293,23 @@ function setupFlow(mm: gsap.MatchMedia) {
     tl.fromTo($('.fs-toast'), { autoAlpha: 0, y: -14, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, ease: 'back.out(1.7)' }, 8.7)
       .to({}, { duration: 0.8 }, 9.2) // hold the finished scene for a moment before the pin releases
 
-    return () => { section.classList.remove('flow-live'); resetSteps() }
+    // keep the pin first in line when this runs again after a resize
+    ScrollTrigger.sort()
+
+    // desktop: click a step to travel to that moment
+    const hits = wide ? steps.map((st, i) => {
+      const hit = document.createElement('button')
+      hit.type = 'button'
+      hit.className = 'fstep-hit'
+      hit.setAttribute('aria-label', `Show step ${i + 1}: ${st.querySelector('b')?.textContent ?? ''}`)
+      hit.addEventListener('click', () => {
+        const t = tl.scrollTrigger
+        if (t) scrollToY(t.start + (t.end - t.start) * ((i + 0.96) / steps.length))
+      })
+      st.append(hit)
+      return hit
+    }) : []
+
+    return () => { hits.forEach((h) => h.remove()); section.classList.remove('flow-live'); resetSteps() }
   })
 }

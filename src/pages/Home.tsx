@@ -9,11 +9,24 @@ import { HOME_CHIPS } from '../data/visuals'
 import { ContactSection, FaqSection } from '../components/Sections'
 import { CheckIcon, GitHubIcon, LinkedInIcon, VerifiedIcon, XIcon } from '../components/icons'
 import { Brand, Btn, Label, SplitText } from '../components/ui'
-import { caseStudies, faqs, founders, gains, homeFaqIds, painPoints, services } from '../data/site'
+import { caseStudies, faqs, founders, gains, homeFaqIds, painPoints, services, type CaseStudy } from '../data/site'
 import { homeMeta } from '../data/seo'
 import { useSeo } from '../hooks/use-seo'
+import { useTilt } from '../hooks/use-tilt'
 
 const d = (s: number | string) => ({ '--d': typeof s === 'number' ? `${s.toFixed(2)}s` : s }) as CSSProperties
+
+function ResultCard({ s }: { s: CaseStudy }) {
+  const tilt = useTilt<HTMLAnchorElement>()
+  return (
+    <Link ref={tilt} className="rs-card" to={`/case-studies#cs-${s.id}`}>
+      <span className="rs-meta">{s.industry}</span>
+      <b className="rs-client">{s.client}</b>
+      <span className="rs-text">{s.outcome}</span>
+      <span className="rs-more">Read the case study <span aria-hidden="true">→</span></span>
+    </Link>
+  )
+}
 
 export default function Home() {
   useSeo(homeMeta)
@@ -134,14 +147,7 @@ export default function Home() {
           </div>
           <ul className="rs-grid">
             {caseStudies.map((s) => (
-              <li key={s.id} data-anim="up">
-                <Link className="rs-card" to={`/case-studies#cs-${s.id}`}>
-                  <span className="rs-meta">{s.industry}</span>
-                  <b className="rs-client">{s.client}</b>
-                  <span className="rs-text">{s.outcome}</span>
-                  <span className="rs-more">Read the case study <span aria-hidden="true">→</span></span>
-                </Link>
-              </li>
+              <li key={s.id} data-anim="up"><ResultCard s={s} /></li>
             ))}
           </ul>
           <div className="rs-actions">

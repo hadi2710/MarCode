@@ -6,7 +6,7 @@
  * - in the browser (hooks/use-seo.ts) to update the tags when moving between pages
  * Keep this file free of React and browser APIs: the build imports it in Node.
  */
-import { EMAIL, faqs, homeFaqIds, services, type Faq } from './site'
+import { caseStudies, EMAIL, faqs, homeFaqIds, services, type Faq } from './site'
 
 export const SITE_URL = 'https://marcodegrowth.com'
 export const SITE_NAME = 'MarCode Growth'
@@ -24,11 +24,17 @@ export type PageMeta = {
   imageAlt: string
   /** FAQs shown on the page, published as FAQPage structured data (text must match the page) */
   faqs?: Faq[]
+  /** Image the page opens with, preloaded so it shows sooner */
+  preload?: { src: string; srcSet: string; sizes: string }
   /** Kept out of search results and the sitemap */
   noindex?: boolean
   /** Extra schema.org nodes for this page */
   schema?: Record<string, unknown>[]
 }
+
+/** Case study screenshots come in two widths (name.webp 1470px, name-960.webp) */
+export const WORK_SIZES = '(min-width: 1280px) 41rem, (min-width: 1024px) 52vw, 92vw'
+export const workSrcSet = (src: string) => `${src.replace(/\.webp$/, '-960.webp')} 960w, ${src} 1470w`
 
 const byId = (ids: string[]) => ids.map((id) => faqs.find((f) => f.id === id)).filter((f): f is Faq => !!f)
 
@@ -92,6 +98,7 @@ export const caseStudiesMeta: PageMeta = {
   shareTitle: 'Case studies: Real work for real businesses',
   image: '/assets/og/case-studies.jpg',
   imageAlt: 'Case studies by MarCode Growth: Real work for real businesses.',
+  preload: caseStudies[0]?.image ? { src: caseStudies[0].image, srcSet: workSrcSet(caseStudies[0].image), sizes: WORK_SIZES } : undefined,
 }
 
 export const notFoundMeta: PageMeta = {

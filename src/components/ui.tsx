@@ -59,6 +59,10 @@ export function Btn({ children, variant = 'primary', small, block, to, className
   return <a ref={ref} className={cls} {...rest}>{content}</a>
 }
 
+/** Each word in its own mask, so headings can rise in word by word (scroll-motion.ts). */
+const words = (text: string) => text.split(/( +)/).map((w, i) =>
+  w.trim() ? <span key={i} className="w"><span className="wi">{w}</span></span> : w)
+
 /**
  * Section heading. Wrap words in *asterisks* to set them in the italic serif accent,
  * e.g. "Let’s put AI *to work for you.*" The text stays real text (no aria-label override).
@@ -69,8 +73,8 @@ export function SplitText({ as: Tag = 'h2', text, id, className = '' }: { as?: E
     <Tag id={id} className={`split ${className}`.trim()} data-anim="split">
       {parts.map((part, i) =>
         part.startsWith('*') && part.endsWith('*')
-          ? <span key={i} className="acc">{part.slice(1, -1)}</span>
-          : <Fragment key={i}>{part}</Fragment>,
+          ? <span key={i} className="acc">{words(part.slice(1, -1))}</span>
+          : <Fragment key={i}>{words(part)}</Fragment>,
       )}
     </Tag>
   )

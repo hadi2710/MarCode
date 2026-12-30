@@ -5,14 +5,20 @@ export const canHover = () =>
   typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
 
-type Spring = { stiffness?: number; damping?: number; mass?: number }
+type Spring = {
+  stiffness?: number
+  damping?: number
+  mass?: number
+  /** How close counts as arrived: 0.01 suits pixels and degrees, use less for small ranges like -1 to 1 */
+  precision?: number
+}
 
 /**
  * Springs a set of values toward their targets, then stops the frame loop once they settle
  * (no idle CPU use). Timed in real seconds, so it feels the same at 60 Hz and 120 Hz, and it keeps
  * its velocity when the target changes mid-move. Used for pointer-driven motion.
  */
-export function springLoop(size: number, apply: (v: number[]) => void, { stiffness = 260, damping = 18, mass = 0.6 }: Spring = {}) {
+export function springLoop(size: number, apply: (v: number[]) => void, { stiffness = 260, damping = 18, mass = 0.6, precision = 0.01 }: Spring = {}) {
   const current = new Array<number>(size).fill(0)
   const velocity = new Array<number>(size).fill(0)
   const target = new Array<number>(size).fill(0)
@@ -30,7 +36,7 @@ export function springLoop(size: number, apply: (v: number[]) => void, { stiffne
         velocity[i] += ((-stiffness * (current[i] - target[i]) - damping * velocity[i]) / mass) * h
         current[i] += velocity[i] * h
       }
-      if (Math.abs(target[i] - current[i]) < 0.01 && Math.abs(velocity[i]) < 0.01) { current[i] = target[i]; velocity[i] = 0 }
+      if (Math.abs(target[i] - current[i]) < precision && Math.abs(velocity[i]) < precision) { current[i] = target[i]; velocity[i] = 0 }
       else moving = true
     }
     apply(current)

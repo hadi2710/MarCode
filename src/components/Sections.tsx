@@ -92,6 +92,7 @@ export function ContactSection({ title = 'Let’s put AI *to work for you.*' }: 
 function BookingCard() {
   const [request, setRequest] = useState<BookingRequest | null>(null)
   const [loaded, setLoaded] = useState(false)
+  const [slow, setSlow] = useState(false)
   const [height, setHeight] = useState(700)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const focusOnOpen = useRef(false)
@@ -103,8 +104,16 @@ function BookingCard() {
     if (current.current && current.current.details === r.details) return
     current.current = r
     setLoaded(false)
+    setSlow(false)
     setRequest(r)
   }), [])
+
+  // A blocked or very slow calendar shouldn't leave the visitor waiting: offer the direct link
+  useEffect(() => {
+    if (!request || loaded) return
+    const t = window.setTimeout(() => setSlow(true), 8000)
+    return () => clearTimeout(t)
+  }, [request, loaded])
 
   // Calendly reports its content height, so the frame never needs its own scrollbar
   useEffect(() => {
@@ -155,7 +164,14 @@ function BookingCard() {
         </a>
       </div>
       <div className="book-embed" style={{ height }}>
-        {!loaded && <p className="book-loading" role="status">Loading the calendar…</p>}
+        <div className={`book-skel${loaded ? ' done' : ''}`}>
+          <p className="book-skel-note" role="status">
+            {loaded ? '' : slow
+              ? <>This is taking longer than usual. <a href={calendlyUrl(request, false)} target="_blank" rel="noopener">Open the calendar in a new tab</a></>
+              : 'Loading the calendar…'}
+          </p>
+          <div className="book-skel-days" aria-hidden="true">{Array.from({ length: 35 }, (_, i) => <span key={i} style={{ '--i': (i % 7) + Math.floor(i / 7) } as CSSProperties} />)}</div>
+        </div>
         <iframe
           src={calendlyUrl(request)}
           title="Book a free 30-minute strategy call with MarCode Growth (Calendly)"

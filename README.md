@@ -44,6 +44,9 @@ With neither set, no analytics script loads. The privacy policy's analytics sect
 - `src/components/ChatBot.tsx`: scripted chat assistant (no server or API key)
 - `src/components/Cursor.tsx`, `ChatDemo.tsx`, `Stats.tsx`: interactive pieces
 - `src/hooks/use-page-motion.ts`: scroll reveals, card expansion, smooth anchor links
+- `src/lib/scroll-motion.ts`: GSAP and Lenis motion (heading reveals, dealt cards, pinned enquiry scene, hero depth). The pinned scene must be set up first, or everything below it animates off-screen
+- `src/hooks/use-tilt.ts`: 3D card tilt toward the pointer
+- `vercel.json`: caching and security headers for Vercel. Pushing to `main` deploys the site
 - `src/data/site.ts`: all copy (services, founders, FAQs, stats), plus the Calendly URL, email and the privacy-policy placeholders (`LEGAL`)
 - `src/data/seo.ts`: per-page titles, descriptions, share images and structured data (used by the build and in the browser)
 - `build/seo-pages.ts`: Vite plugin that writes the per-route HTML files and `sitemap.xml`
